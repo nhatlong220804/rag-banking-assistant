@@ -1,7 +1,6 @@
 # P2 — Production RAG + Agent (Banking Policy Assistant)
 
 **Repo:** `rag-banking-assistant`
-**Thời lượng:** 4 tuần (tuần 6–9)
 **Vai trò:** AI/LLM Engineer (solo, production-style)
 **Nối tiếp:** dùng lại `mcp-sql-agent` đã có làm nền, không viết lại từ đầu.
 
@@ -72,7 +71,7 @@ Trợ lý nội bộ trả lời câu hỏi về **chính sách ngân hàng/insu
 → Mỗi rủi ro phải có artifact: citation verifier, eval harness, budget guard, eval CI.
 
 ### Constraints
-- Solo, 4 tuần, ~5h/ngày.
+- Solo, ~5h/ngày.
 - Ngân sách LLM API nhỏ: dùng model rẻ cho eval hàng loạt, model mạnh chỉ để spot-check.
 - Tiếng Việt là ngôn ngữ chính → embedding/reranker phải chọn có hỗ trợ tiếng Việt.
 - Không có GPU → không fine-tune; nếu L4 thì dùng API hoặc model nhỏ chạy CPU.
@@ -171,9 +170,9 @@ Mỗi item: `question`, `answer_gold`, `evidence: [{doc_id, page, chunk_id}]`, `
 
 ---
 
-## 5. 4-week execution
+## 5. Execution
 
-### Week 6 — Ingestion, parsing quality, chunking ablation, embedding benchmark
+### M1 — Ingestion, parsing quality, chunking ablation, embedding benchmark
 
 **Tasks**
 
@@ -196,7 +195,7 @@ Mỗi item: `question`, `answer_gold`, `evidence: [{doc_id, page, chunk_id}]`, `
 - Bảng ablation chunking + embedding có số.
 - Quyết định chunk size/embedding có lý do, ghi ADR `docs/adr/001-chunking.md`.
 
-### Week 7 — Hybrid retrieval, rerank, query rewriting
+### M2 — Hybrid retrieval, rerank, query rewriting
 
 **Tasks**
 1. `hybrid.py`: BM25 (rank_bm25 hoặc OpenSearch) + dense, fusion RRF; tham số `k` và weight.
@@ -209,9 +208,9 @@ Mỗi item: `question`, `answer_gold`, `evidence: [{doc_id, page, chunk_id}]`, `
 
 **Acceptance**
 - Bảng ablation đầy đủ, có kết luận "dùng gì và vì sao".
-- Held-out 20% không dùng trong tuần này.
+- Held-out 20% không dùng trong mốc này.
 
-### Week 8 — Generation, citation, refusal, judge calibration
+### M3 — Generation, citation, refusal, judge calibration
 
 **Tasks**
 1. `answer.py`: prompt yêu cầu trả lời **chỉ từ context**, trả JSON `{answer, citations: [{doc_id, page, chunk_id}], confidence}`.
@@ -227,7 +226,7 @@ Mỗi item: `question`, `answer_gold`, `evidence: [{doc_id, page, chunk_id}]`, `
 - Kappa được báo cáo; nếu thấp, ghi rõ giới hạn.
 - Prompt injection test có kết quả pass/fail.
 
-### Week 9 — Agent, guardrails, tracing, load, deploy, docs
+### M4 — Agent, guardrails, tracing, load, deploy, docs
 
 **Tasks**
 **Spec:** điền mục **"Spec vs reality"** trong design doc; viết 4 ADR: chunking, embedding model, hybrid + rerank, refusal policy.
@@ -368,7 +367,7 @@ rag-banking-assistant/
 | Agent loop vô hạn | Max steps + budget token/tiền + stop condition |
 | Prompt injection | Tách context khỏi instruction, filter, test adversarial |
 | Chi phí eval | Model rẻ cho eval, cache, chạy nightly |
-| Scope creep | 4 tuần cứng; bỏ L4 nếu trễ |
+| Scope creep | Timebox theo mốc; bỏ L4 nếu trễ |
 
 ---
 
@@ -390,14 +389,14 @@ Chi tiết + checklist: `projects/SPEC_TRACK.md`.
 
 | Artifact | Đường dẫn | Viết khi | Xong khi |
 |---|---|---|---|
-| Design doc | `docs/design/001-ingestion-retrieval.md` | Week 6 (draft) | có chunk contract, metadata schema, citation schema, refusal policy, failure modes |
-| Spec vs reality | cùng file, mục 10 | Week 9 | mỗi dòng có "spec said / reality / change / ADR" |
-| ADR 001 | `docs/adr/001-chunking.md` | Week 6 | có bảng ablation làm bằng chứng |
-| ADR 002 | `docs/adr/002-embedding-model.md` | Week 6 | recall@5 + latency + cost của 3 model |
-| ADR 003 | `docs/adr/003-hybrid-rerank.md` | Week 7 | delta recall/MRR + delta latency |
-| ADR 004 | `docs/adr/004-refusal-policy.md` | Week 8 | ngưỡng + false refusal rate |
-| Eval rubric | `docs/eval_rubric.md` | Week 8 | tiêu chí chấm + ví dụ pass/fail |
-| Runbook | `docs/runbook.md` | Week 9 | Qdrant down, LLM timeout, rate limit |
+| Design doc | `docs/design/001-ingestion-retrieval.md` | M1 (draft) | có chunk contract, metadata schema, citation schema, refusal policy, failure modes |
+| Spec vs reality | cùng file, mục 10 | M4 | mỗi dòng có "spec said / reality / change / ADR" |
+| ADR 001 | `docs/adr/001-chunking.md` | M1 | có bảng ablation làm bằng chứng |
+| ADR 002 | `docs/adr/002-embedding-model.md` | M1 | recall@5 + latency + cost của 3 model |
+| ADR 003 | `docs/adr/003-hybrid-rerank.md` | M2 | delta recall/MRR + delta latency |
+| ADR 004 | `docs/adr/004-refusal-policy.md` | M3 | ngưỡng + false refusal rate |
+| Eval rubric | `docs/eval_rubric.md` | M3 | tiêu chí chấm + ví dụ pass/fail |
+| Runbook | `docs/runbook.md` | M4 | Qdrant down, LLM timeout, rate limit |
 
 Điểm khác biệt của P2: **prompt/spec versioning** — mỗi thay đổi prompt hoặc retrieval
 phải kèm một dòng trong `reports/` nói metric đổi bao nhiêu. Không có số thì không merge.
