@@ -83,6 +83,7 @@ def main() -> None:
                 "gold": [chunk.chunk_id] if with_doc_id else by_value[value],
                 "type": kind,
                 "subset": "named-doc" if with_doc_id else "unnamed",
+                "doc_id": chunk.doc_id,
                 "answer_hint": value,
             }
         )

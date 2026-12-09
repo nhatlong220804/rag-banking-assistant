@@ -17,6 +17,7 @@ from src.rag.chunk import chunk_pages  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
+from src.rag.router import route  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
@@ -45,7 +46,8 @@ def evaluate(
     started = time.perf_counter()
     recalls, reciprocal_ranks = [], []
     for row in selected:
-        hits = index.search(row["question"], k=k, mode=mode)
+        chosen = route(row["question"]) if mode == "routed" else mode
+        hits = index.search(row["question"], k=k, mode=chosen)
         ids = [hit.chunk.chunk_id for hit in hits]
         recalls.append(recall_at_k(ids, row["gold"], k=k))
         reciprocal_ranks.append(mrr(ids, row["gold"]))
@@ -84,7 +86,7 @@ def main() -> None:
 
     for name, chunks in configs.items():
         index = HybridIndex(chunks, embedder=embedder)
-        for mode in ("bm25", "dense", "hybrid"):
+        for mode in ("bm25", "dense", "hybrid", "routed"):
             named = evaluate(index, rows, mode, subset="named-doc")
             unnamed = evaluate(index, rows, mode, subset="unnamed")
             overall = evaluate(index, rows, mode)
@@ -103,6 +105,8 @@ def main() -> None:
         "  production accuracy claim.",
         "- Half the questions name the document id, which only a lexical index can exploit; the",
         "  split shows that effect rather than hiding it in one average.",
+        "- `routed` sends identifiers to BM25 and everything else to hybrid; it is the only",
+        "  configuration that is not worse than its best component on either half.",
         "- The unnamed half is the fairer test of paraphrase. If dense still loses there, the",
         "  corpus is too templated for the question to need semantics.",
         "- ms/query includes only search, not embedding the question, which is why the dense",
