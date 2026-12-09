@@ -11,22 +11,36 @@ import sqlite3
 from pathlib import Path
 
 from src.rag.answer import ExtractiveAnswerer
+from src.rag.generate import GroundedAnswerer
 from src.rag.retrieve import HybridIndex
 
 
 class Tools:
-    def __init__(self, index: HybridIndex, db_path: str | Path, min_overlap: float = 0.2) -> None:
+    def __init__(
+        self,
+        index: HybridIndex,
+        db_path: str | Path,
+        min_overlap: float = 0.2,
+        llm=None,
+    ) -> None:
         self.index = index
         self.db_path = Path(db_path)
-        self.answerer = ExtractiveAnswerer(index, min_overlap=min_overlap)
+        # With a model configured, answers are generated and citation-checked.
+        # Without one, the extractive path quotes a sentence and cannot hallucinate.
+        self.answerer = (
+            GroundedAnswerer(index, llm) if llm is not None
+            else ExtractiveAnswerer(index, min_overlap=min_overlap)
+        )
 
     def search_policy(self, query: str, k: int = 5) -> dict:
         answer = self.answerer.answer(query)
+        mode = "grounded" if isinstance(self.answerer, GroundedAnswerer) else "extractive"
         return {
             "tool": "search_policy",
             "answer": answer.text,
             "citations": answer.citations,
             "refused": answer.refused,
+            "mode": mode,
         }
 
     def count_facts(self, kind: str) -> dict:

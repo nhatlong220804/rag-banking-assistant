@@ -31,6 +31,12 @@ async def lifespan(app: FastAPI):
         state["index"] = HybridIndex(chunks, embedder=embedder)
         state["chunks"] = len(chunks)
         state["docs"] = len({page.doc_id for page in pages})
+
+        from src.agent.tools import Tools
+        from src.rag.llm import from_env
+
+        state["llm_configured"] = from_env() is not None
+        state["tools"] = Tools(state["index"], DB, llm=from_env())
         state["loaded"] = True
     except Exception as error:  # noqa: BLE001 - a missing corpus must not crash the app
         state["loaded"] = False
@@ -50,6 +56,7 @@ class ChatResponse(BaseModel):
     citations: list[str]
     tool: str
     refused: bool
+    mode: str = "extractive"
 
 
 @app.get("/health")
@@ -58,20 +65,19 @@ def health() -> dict:
         "status": "ok" if state.get("loaded") else "degraded",
         "chunks": state.get("chunks", 0),
         "documents": state.get("docs", 0),
+        "llm_configured": bool(state.get("llm_configured")),
         "error": state.get("error"),
     }
 
 
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
-    index = state.get("index")
-    if index is None:
+    tools = state.get("tools")
+    if tools is None:
         raise HTTPException(status_code=503, detail="corpus_not_loaded")
 
     from src.agent.router import choose
-    from src.agent.tools import Tools
 
-    tools = Tools(index, DB)
     tool = choose(request.question)
 
     if tool == "count_facts":
@@ -89,4 +95,5 @@ def chat(request: ChatRequest) -> ChatResponse:
         citations=result["citations"],
         tool=tool,
         refused=result["refused"],
+        mode=result.get("mode", "extractive"),
     )
