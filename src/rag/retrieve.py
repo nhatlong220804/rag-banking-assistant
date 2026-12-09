@@ -36,7 +36,9 @@ class HybridIndex:
         self.embedder = embedder
         self.matrix = None
         if embedder is not None and chunks:
-            vectors = np.asarray(embedder.embed([chunk.text for chunk in chunks]), dtype=np.float32)
+            vectors = np.asarray(
+                list(embedder.embed([chunk.text for chunk in chunks])), dtype=np.float32
+            )
             norms = np.linalg.norm(vectors, axis=1, keepdims=True)
             self.matrix = vectors / np.clip(norms, 1e-9, None)
 
@@ -48,7 +50,7 @@ class HybridIndex:
     def dense_scores(self, query: str) -> np.ndarray:
         if self.matrix is None or self.embedder is None:
             return np.zeros(0)
-        vector = np.asarray(self.embedder.embed([query])[0], dtype=np.float32)
+        vector = np.asarray(list(self.embedder.embed([query]))[0], dtype=np.float32)
         vector = vector / max(float(np.linalg.norm(vector)), 1e-9)
         return self.matrix @ vector
 
