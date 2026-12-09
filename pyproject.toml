@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-banking-assistant"
+version = "0.1.0"
+description = "Hybrid retrieval with page-level citations, calibrated refusal, and an agent that can query read-only SQL."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.7",
+  "qdrant-client>=1.10",
+  "sentence-transformers>=3.0",
+  "rank-bm25>=0.2",
+  "pymupdf>=1.24",
+  "pdfplumber>=0.11",
+  "openai>=1.35",
+  "tiktoken>=0.7"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2",
+  "pytest-cov>=5.0",
+  "ruff>=0.5",
+  "httpx>=0.27"
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
