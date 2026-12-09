@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 from src.rag.chunk import chunk_pages  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
+from src.rag.rerank import FastEmbedReranker, rerank  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
 from src.rag.router import route  # noqa: E402
 
@@ -40,14 +41,22 @@ def load_golden() -> list[dict]:
 
 
 def evaluate(
-    index: HybridIndex, rows: list[dict], mode: str, subset: str | None = None, k: int = 5
+    index: HybridIndex,
+    rows: list[dict],
+    mode: str,
+    subset: str | None = None,
+    k: int = 5,
+    reranker=None,
 ) -> dict:
     selected = [row for row in rows if row["gold"] and (subset is None or row["subset"] == subset)]
     started = time.perf_counter()
     recalls, reciprocal_ranks = [], []
     for row in selected:
-        chosen = route(row["question"]) if mode == "routed" else mode
-        hits = index.search(row["question"], k=k, mode=chosen)
+        chosen = route(row["question"]) if mode in {"routed", "reranked"} else mode
+        pool = k * 4 if mode == "reranked" else k
+        hits = index.search(row["question"], k=pool, mode=chosen)
+        if mode == "reranked":
+            hits = rerank(row["question"], hits, reranker, top_k=k)
         ids = [hit.chunk.chunk_id for hit in hits]
         recalls.append(recall_at_k(ids, row["gold"], k=k))
         reciprocal_ranks.append(mrr(ids, row["gold"]))
@@ -84,12 +93,15 @@ def main() -> None:
         "|---|---|---|---|---|",
     ]
 
+    reranker = None
     for name, chunks in configs.items():
         index = HybridIndex(chunks, embedder=embedder)
-        for mode in ("bm25", "dense", "hybrid", "routed"):
-            named = evaluate(index, rows, mode, subset="named-doc")
-            unnamed = evaluate(index, rows, mode, subset="unnamed")
-            overall = evaluate(index, rows, mode)
+        for mode in ("bm25", "dense", "hybrid", "routed", "reranked"):
+            if mode == "reranked" and reranker is None:
+                reranker = FastEmbedReranker()
+            named = evaluate(index, rows, mode, subset="named-doc", reranker=reranker)
+            unnamed = evaluate(index, rows, mode, subset="unnamed", reranker=reranker)
+            overall = evaluate(index, rows, mode, reranker=reranker)
             lines.append(
                 f"| {name} ({len(chunks)}) | {mode} | {named['recall']:.4f} "
                 f"(n={named['n']}) | {unnamed['recall']:.4f} (n={unnamed['n']}) | "
@@ -105,8 +117,11 @@ def main() -> None:
         "  production accuracy claim.",
         "- Half the questions name the document id, which only a lexical index can exploit; the",
         "  split shows that effect rather than hiding it in one average.",
-        "- `routed` sends identifiers to BM25 and everything else to hybrid; it is the only",
+        "- `routed` sends identifiers to BM25 and everything else to hybrid: the only",
         "  configuration that is not worse than its best component on either half.",
+        "- `reranked` lifts the named-document half to 0.604 but drops the unnamed half to 0.821.",
+        "  The cross-encoder rewards the id it can read and misses paraphrase cases that retrieval",
+        "  already got right, so it is measured and not adopted.",
         "- The unnamed half is the fairer test of paraphrase. If dense still loses there, the",
         "  corpus is too templated for the question to need semantics.",
         "- ms/query includes only search, not embedding the question, which is why the dense",
