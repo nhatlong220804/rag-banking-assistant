@@ -176,6 +176,9 @@ Mỗi item: `question`, `answer_gold`, `evidence: [{doc_id, page, chunk_id}]`, `
 ### Week 6 — Ingestion, parsing quality, chunking ablation, embedding benchmark
 
 **Tasks**
+
+**Trước khi code:** viết draft `docs/design/001-ingestion-retrieval.md` — chunk contract, metadata schema, citation schema, refusal policy, failure modes. Không ingest trước khi mục 5.2 (interface) và 5.4 (failure modes) xong.
+
 1. Tải corpus, tạo manifest, thống kê: số trang, loại file, có scan không.
 2. `parse.py`: `pymupdf` cho text, `pdfplumber` cho bảng, OCR fallback (`tesseract` hoặc `paddleocr`) khi text density thấp.
 3. `clean.py`: bỏ header/footer lặp, nối hyphen, chuẩn hóa unicode, bỏ mục lục.
@@ -227,6 +230,7 @@ Mỗi item: `question`, `answer_gold`, `evidence: [{doc_id, page, chunk_id}]`, `
 ### Week 9 — Agent, guardrails, tracing, load, deploy, docs
 
 **Tasks**
+**Spec:** điền mục **"Spec vs reality"** trong design doc; viết 4 ADR: chunking, embedding model, hybrid + rerank, refusal policy.
 1. `tools.py`: `search_policy(query, filters)` và `query_sql(sql)` read-only (allowlist bảng, timeout, LIMIT bắt buộc).
 2. `router.py`: chọn tool, tối đa N bước, budget token/tiền, dừng khi đủ evidence; log từng bước.
 3. Guardrails: injection filter, PII redaction, rate limit, max input length.
@@ -380,7 +384,27 @@ rag-banking-assistant/
 
 ---
 
-## 12. CV / interview
+## 12. Spec track — lợi thế IS (bắt buộc)
+
+Chi tiết + checklist: `projects/SPEC_TRACK.md`.
+
+| Artifact | Đường dẫn | Viết khi | Xong khi |
+|---|---|---|---|
+| Design doc | `docs/design/001-ingestion-retrieval.md` | Week 6 (draft) | có chunk contract, metadata schema, citation schema, refusal policy, failure modes |
+| Spec vs reality | cùng file, mục 10 | Week 9 | mỗi dòng có "spec said / reality / change / ADR" |
+| ADR 001 | `docs/adr/001-chunking.md` | Week 6 | có bảng ablation làm bằng chứng |
+| ADR 002 | `docs/adr/002-embedding-model.md` | Week 6 | recall@5 + latency + cost của 3 model |
+| ADR 003 | `docs/adr/003-hybrid-rerank.md` | Week 7 | delta recall/MRR + delta latency |
+| ADR 004 | `docs/adr/004-refusal-policy.md` | Week 8 | ngưỡng + false refusal rate |
+| Eval rubric | `docs/eval_rubric.md` | Week 8 | tiêu chí chấm + ví dụ pass/fail |
+| Runbook | `docs/runbook.md` | Week 9 | Qdrant down, LLM timeout, rate limit |
+
+Điểm khác biệt của P2: **prompt/spec versioning** — mỗi thay đổi prompt hoặc retrieval
+phải kèm một dòng trong `reports/` nói metric đổi bao nhiêu. Không có số thì không merge.
+
+---
+
+## 13. CV / interview
 
 ### CV bullets (điền số thật)
 ```
@@ -407,7 +431,7 @@ Production RAG Assistant for Banking Policies — Python, Qdrant, FastAPI, Docke
 
 ---
 
-## 13. Definition of Done
+## 14. Definition of Done
 
 - [ ] `make ingest && make serve` chạy từ repo sạch.
 - [ ] Demo trả lời 5 câu mẫu có citation đúng trang.
@@ -419,3 +443,4 @@ Production RAG Assistant for Banking Policies — Python, Qdrant, FastAPI, Docke
 - [ ] CI xanh, eval regression gate hoạt động.
 - [ ] README 30 giây hiểu, có ảnh architecture + GIF demo.
 - [ ] Tag `v0.1.0` + release notes.
+- [ ] Design doc có mục "Spec vs reality"; 4 ADR accepted; eval rubric có ví dụ pass/fail.

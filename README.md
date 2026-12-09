@@ -9,6 +9,14 @@ Hybrid retrieval with page-level citations, calibrated refusal, and an agent tha
 
 Staff need fast, verifiable answers about banking policies: every answer must cite the source page, and the system must refuse when evidence is insufficient.
 
+## Design docs
+
+This project is written **spec-first**. Start from
+[`docs/design/000-template.md`](docs/design/000-template.md) and
+[`docs/adr/000-template.md`](docs/adr/000-template.md); the first real design doc is due in
+week 6, and it gets a "Spec vs reality" section after measurement. Quality bar:
+`projects/SPEC_TRACK.md`.
+
 ## Quickstart
 
 With `make` (Linux/macOS/CI):
