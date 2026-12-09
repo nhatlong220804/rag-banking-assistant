@@ -1,1 +1,92 @@
-"""Package module. Implementation follows PLAN.md."""
+"""Policy assistant API: retrieve, answer with citations, or route to the SQL tool."""
+
+from __future__ import annotations
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+ROOT = Path(__file__).resolve().parents[2]
+CORPUS = ROOT / "data" / "corpus"
+DB = ROOT / "data" / "policies.db"
+MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+state: dict[str, object] = {}
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        from fastembed import TextEmbedding
+
+        from src.rag.chunk import chunk_pages
+        from src.rag.ingest import read_corpus
+        from src.rag.retrieve import HybridIndex
+
+        pages = read_corpus(CORPUS)
+        chunks = chunk_pages(pages, strategy="heading", size=600, overlap=80)
+        embedder = TextEmbedding(model_name=MODEL)
+        state["index"] = HybridIndex(chunks, embedder=embedder)
+        state["chunks"] = len(chunks)
+        state["docs"] = len({page.doc_id for page in pages})
+        state["loaded"] = True
+    except Exception as error:  # noqa: BLE001 - a missing corpus must not crash the app
+        state["loaded"] = False
+        state["error"] = str(error)
+    yield
+
+
+app = FastAPI(title="policy assistant", version="0.1.0", lifespan=lifespan)
+
+
+class ChatRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    citations: list[str]
+    tool: str
+    refused: bool
+
+
+@app.get("/health")
+def health() -> dict:
+    return {
+        "status": "ok" if state.get("loaded") else "degraded",
+        "chunks": state.get("chunks", 0),
+        "documents": state.get("docs", 0),
+        "error": state.get("error"),
+    }
+
+
+@app.post("/chat", response_model=ChatResponse)
+def chat(request: ChatRequest) -> ChatResponse:
+    index = state.get("index")
+    if index is None:
+        raise HTTPException(status_code=503, detail="corpus_not_loaded")
+
+    from src.agent.router import choose
+    from src.agent.tools import Tools
+
+    tools = Tools(index, DB)
+    tool = choose(request.question)
+
+    if tool == "count_facts":
+        result = tools.count_facts("amount")
+        return ChatResponse(
+            answer=f"Có {result['count']} mục phí hoặc hạn mức trong bộ tài liệu.",
+            citations=[],
+            tool=tool,
+            refused=False,
+        )
+
+    result = tools.search_policy(request.question)
+    return ChatResponse(
+        answer=result["answer"],
+        citations=result["citations"],
+        tool=tool,
+        refused=result["refused"],
+    )

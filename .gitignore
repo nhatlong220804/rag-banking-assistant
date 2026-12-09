@@ -11,6 +11,9 @@ htmlcov/
 
 # Data / models (never commit)
 data/raw/
+data/corpus/
+*.pdf
+.superpowers/
 data/processed/
 models/
 mlruns/
