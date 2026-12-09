@@ -50,12 +50,26 @@ reports/         # measured ablations and eval results
 
 ## Metrics
 
-| Metric | Target | Result |
+`python scripts/eval_retrieval.py` and `python scripts/eval_answer.py`.
+
+| Metric | Target | Measured |
 |---|---|---|
-| Recall@5 | >= 0.85 | - |
-| Citation precision | >= 0.90 | - |
-| Refusal accuracy | >= 0.80 | - |
-| Judge-human kappa | >= 0.60 | - |
+| Recall@5, questions naming a document | >= 0.85 | 0.566 (routed) vs 0.208 (hybrid) |
+| Recall@5, questions without a document id | >= 0.85 | 0.910 |
+| Citation precision, top-1 | >= 0.90 | 0.525 |
+| Refusal on out-of-scope questions | >= 0.80 | 0.70 |
+| Judge-human kappa | >= 0.60 | not measured (no LLM key) |
+
+The citation target is missed. The answerer cites the top-ranked chunk, and the gold
+evidence often sits at rank 2-5 even when recall@5 is high, which caps top-1 precision.
+
+## Answer modes
+
+- `extractive` (default): quotes the sentence containing the requested number. Cannot
+  hallucinate, so its scores are a floor.
+- `grounded`: set `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` and the service generates an
+  answer, then rejects it when no citation points at a retrieved chunk. Tested with a stub;
+  not measured against a real model yet.
 
 ## Plan
 
