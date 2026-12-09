@@ -1,5 +1,7 @@
 # Production RAG + Agent — Banking Policy Assistant
 
+[![ci](https://github.com/nhatlong220804/rag-banking-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/nhatlong220804/rag-banking-assistant/actions/workflows/ci.yml)
+
 Hybrid retrieval with page-level citations, calibrated refusal, and an agent that can query read-only SQL.
 
 > Status: **skeleton** - implementation follows [`PLAN.md`](./PLAN.md).
