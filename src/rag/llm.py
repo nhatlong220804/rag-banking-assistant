@@ -23,7 +23,7 @@ class OpenAICompatible:
     base_url: str
     api_key: str
     model: str
-    timeout: float = 30.0
+    timeout: float = 300.0
 
     def complete(self, system: str, user: str) -> str:
         payload = json.dumps(

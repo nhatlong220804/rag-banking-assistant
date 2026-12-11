@@ -68,8 +68,25 @@ evidence often sits at rank 2-5 even when recall@5 is high, which caps top-1 pre
 - `extractive` (default): quotes the sentence containing the requested number. Cannot
   hallucinate, so its scores are a floor.
 - `grounded`: set `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` and the service generates an
-  answer, then rejects it when no citation points at a retrieved chunk. Tested with a stub;
-  not measured against a real model yet.
+  answer, then rejects it when no citation points at a retrieved chunk.
+
+### Grounded, measured on a local model
+
+`python scripts/eval_grounded.py --limit 130 --judge`, run against
+`qwen2.5:7b-instruct` on a local RTX 4070 via Ollama. 560s total, 4.3s per question.
+
+| Metric | Value |
+|---|---|
+| Answered with a valid citation | 86 / 120 |
+| Citation precision (support-checked) | 0.692 |
+| Refusal on unanswerable, grounded | 10 / 10 |
+| Refusal on unanswerable, extractive | 7 / 10 |
+| Judge faithfulness (self-graded, n=86) | 2.93 / 5 |
+
+The judge is the same model that wrote the answers, so 2.93 is a self-grade, not an
+independent measure. A 7B model hallucinates on 14 of 120 questions and the citation
+check rejects those answers rather than shipping them; the score is a floor for this
+pipeline, not a claim about a stronger model.
 
 ## Plan
 

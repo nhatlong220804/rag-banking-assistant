@@ -143,7 +143,7 @@ def main() -> None:
         f"{refusal_hits}/{len(unanswerable)} |",
         f"| Refusal on unanswerable (extractive) | "
         f"{extractive_refusal}/{len(unanswerable)} |",
-        f"| Mean judge faithfulness | "
+        f"| Mean judge faithfulness (self-graded, n={len(judge_scores)}) | "
         f"{sum(judge_scores) / len(judge_scores) if judge_scores else float('nan'):.2f} |",
         "",
         "## Limits",
