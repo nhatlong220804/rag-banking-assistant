@@ -1,0 +1,251 @@
+question_id,question,answer,citations,context,judge_score,human_score,judge_method
+Q01,"Theo POL-037, khách hàng phải thông báo tranh chấp trong bao nhiêu ngày?","Trường hợp tranh chấp, khách hàng phải thông báo trong 1 ngày kể từ ngày phát sinh giao dịch; quá thời hạn",POL-037:p4:c1,"[POL-037:p4:c1] ã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 1 ngày.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 1 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Trang 4 — Lưu hành nội bộ — POL‐037",5,,rule_faithfulness
+Q02,"Theo POL-010, mức phí áp dụng cho điều kiện mở là bao nhiêu?","Mức phí áp dụng cho điều kiện mở của thẻ tín dụng vàng là 200,000 đồng mỗi lần, đã bao gồm thuế giá trị gia",POL-010:p1:c1,"[POL-010:p1:c1] tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 3 ngày.
+Mức phí áp dụng cho điều kiện mở của thẻ tín dụng vàng là 200,000 đồng mỗi lần, đã bao gồm thuế giá trị gia
+tăng.
+Trang 1 — Lưu hành nội bộ — POL‐010",5,,rule_faithfulness
+Q03,"Theo POL-028, khách hàng cần thu nhập tối thiểu bao nhiêu mỗi tháng?","Đối với tiết kiệm ưu việt, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đồng/tháng và",POL-028:p3:c0,"[POL-028:p3:c0] # Phí và biểu phí
+Đối với tiết kiệm ưu việt, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Mức phí áp dụng cho thời hạn xử lý của tiết kiệm ưu việt là 500,000 đồng mỗi lần, đã bao gồm thuế giá trị gia
+tăng.
+Đối với tiết kiệm ưu việt, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 2 ngày.
+Mức phí áp dụng cho thời hạ",5,,rule_faithfulness
+Q04,"Theo POL-012, hạn mức tối đa là bao nhiêu?","Hạn mức tối đa của vay tiêu dùng vàng là 50,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên",POL-012:p1:c0,"[POL-012:p1:c0] # Hạn mức
+Mức phí áp dụng cho hạn mức của vay tiêu dùng vàng là 50,000 đồng mỗi lần, đã bao gồm thuế giá trị gia tăng.
+Hạn mức tối đa của vay tiêu dùng vàng là 50,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên
+theo quy định nội bộ.
+Mức phí áp dụng cho hạn mức của vay tiêu dùng vàng là 50,000 đồng mỗi lần, đã bao gồm thuế giá trị gia tăng.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 2 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Đối với vay tiêu dùng vàng, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đ",5,,rule_faithfulness
+Q05,"Theo POL-038, thời gian xử lý tối đa là bao nhiêu ngày?",Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.,POL-038:p3:c1,"[POL-038:p3:c1] hịu trách nhiệm xử lý.
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Trang 3 — Lưu hành nội bộ — POL‐038",5,,rule_faithfulness
+Q06,"Theo POL-053, thiếu giấy tờ thì yêu cầu bị trả lại trong bao nhiêu ngày?",yêu cầu bị trả lại trong 45 ngày.,POL-053:p2:c0,"[POL-053:p2:c0] # Phí và biểu phí
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 45 ngày.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 45 ngày.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 45 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 45 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhi",5,,rule_faithfulness
+Q07,"Đối với thẻ tín dụng doanh nghiệp, khách hàng phải thông báo tranh chấp trong bao nhiêu ngày?","Trường hợp tranh chấp, khách hàng phải thông báo trong 1 ngày kể từ ngày phát sinh giao dịch; quá thời hạn",POL-040:p1:c1,"[POL-040:p1:c1] t kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 1 ngày.
+Hạn mức tối đa của thẻ tín dụng doanh nghiệp là 10,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu
+tiên theo quy định nội bộ.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 1 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Trang 1 — Lưu hành nội bộ — POL‐040",5,,rule_faithfulness
+Q08,Mức phí áp dụng cho quyền và nghĩa vụ của tiết kiệm cơ bản là bao nhiêu?,"Mức phí áp dụng cho quyền và nghĩa vụ của tiết kiệm cơ bản là 150,000 đồng mỗi lần, đã bao gồm thuế giá trị",POL-003:p1:c0,"[POL-003:p1:c0] # Quyền và nghĩa vụ
+Đối với tiết kiệm cơ bản, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Hạn mức tối đa của tiết kiệm cơ bản là 50,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên theo
+quy định nội bộ.
+Đối với tiết kiệm cơ bản, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Mức phí áp dụng cho quyền và nghĩa vụ của tiết kiệm cơ bản là 150,000 đồng mỗi lần, đã bao gồm thuế giá trị
+gia tăng.
+Phiên bản 1 của quy định này thay thế toàn",5,,rule_faithfulness
+Q09,"Đối với thẻ tín dụng vàng, khách hàng cần thu nhập tối thiểu bao nhiêu mỗi tháng?","Đối với thẻ tín dụng vàng, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 10,000,000 đồng/tháng và",POL-010:p2:c0,"[POL-010:p2:c0] # Quyền và nghĩa vụ
+Mức phí áp dụng cho điều kiện mở của thẻ tín dụng vàng là 200,000 đồng mỗi lần, đã bao gồm thuế giá trị gia
+tăng.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 3 ngày.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 3 ngày.
+Đối với thẻ tín dụng vàng, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 10,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Phiên bản 2 của quy định này thay",5,,rule_faithfulness
+Q10,Hạn mức tối đa của tài khoản thanh toán gia đình là bao nhiêu?,"Hạn mức tối đa của tài khoản thanh toán gia đình là 100,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm",POL-054:p4:c1,"[POL-054:p4:c1] ý.
+Hạn mức tối đa của tài khoản thanh toán gia đình là 100,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm
+ưu tiên theo quy định nội bộ.
+Trang 4 — Lưu hành nội bộ — POL‐054",5,,rule_faithfulness
+Q11,Thời gian xử lý tối đa của tài khoản thanh toán doanh nghiệp là bao nhiêu ngày?,Thời gian xử lý tối đa là 45 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.,POL-044:p1:c0,"[POL-044:p1:c0] # Phí và biểu phí
+Hạn mức tối đa của tài khoản thanh toán doanh nghiệp là 20,000,000 đồng, trừ trường hợp khách hàng thuộc
+nhóm ưu tiên theo quy định nội bộ.
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Thời gian xử lý tối đa là 45 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Đối với tài khoản thanh toán doanh nghiệp, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 2,000,000
+đồng/tháng và không có nợ quá hạn tại thời điểm đề nghị.
+Đối với tài khoản thanh toán doanh nghiệp, khách hàng cần đáp ứng điều kiện về thu nhập tối t",5,,rule_faithfulness
+Q12,"Đối với thẻ ghi nợ vàng, thiếu giấy tờ thì yêu cầu bị trả lại trong bao nhiêu ngày?",yêu cầu bị trả lại trong 5 ngày.,POL-011:p1:c0,"[POL-011:p1:c0] # Thời hạn xử lý
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 5 ngày.
+Đối với thẻ ghi nợ vàng, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 1,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Đối với thẻ ghi nợ vàng, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 1,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Hạn mức tối đa của thẻ ghi nợ vàng là 1",5,,rule_faithfulness
+Q13,"Theo POL-013, khách hàng phải thông báo tranh chấp trong bao nhiêu ngày?","Trường hợp tranh chấp, khách hàng phải thông báo trong 15 ngày kể từ ngày phát sinh giao dịch; quá thời hạn",POL-013:p3:c0,"[POL-013:p3:c0] # Quyền và nghĩa vụ
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 15 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Thời gian xử lý tối đa là 15 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Hạn mức tối đa của tiết kiệm vàng là 10,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên theo quy
+định nội bộ.
+Trang 3 — Lư",5,,rule_faithfulness
+Q14,"Theo POL-004, mức phí áp dụng cho xử lý tranh chấp là bao nhiêu?","Mức phí áp dụng cho xử lý tranh chấp của tài khoản thanh toán cơ bản là 100,000 đồng mỗi lần, đã bao gồm",POL-004:p1:c0,"[POL-004:p1:c0] # Xử lý tranh chấp
+Mức phí áp dụng cho xử lý tranh chấp của tài khoản thanh toán cơ bản là 100,000 đồng mỗi lần, đã bao gồm
+thuế giá trị gia tăng.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 15 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Mức phí áp dụng cho xử lý tranh chấp của tài khoản thanh toán cơ bản là 100,000 đồng mỗi lần, đã bao gồm
+thuế giá trị gia tăng.
+Đối với tài khoản thanh toán cơ bản, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 10,000,000
+đồng/tháng và không có nợ quá hạn tại thời điểm đề nghị.
+Trang 1 — L",5,,rule_faithfulness
+Q15,"Theo POL-008, khách hàng cần thu nhập tối thiểu bao nhiêu mỗi tháng?","Đối với tiết kiệm bạc, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đồng/tháng và không",POL-008:p2:c0,"[POL-008:p2:c0] # Bảo mật và xác thực
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Đối với tiết kiệm bạc, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 5,000,000 đồng/tháng và không
+có nợ quá hạn tại thời điểm đề nghị.
+Hạn mức tối đa của tiết kiệm bạc là 50,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên theo quy
+định nội bộ.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 15 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Thời gian xử lý tối đa là 15 ngày làm việc kể từ k",5,,rule_faithfulness
+Q16,"Theo POL-016, hạn mức tối đa là bao nhiêu?","Hạn mức tối đa của thẻ ghi nợ bạch kim là 20,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên",POL-016:p3:c0,"[POL-016:p3:c0] # Bảo mật và xác thực
+Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Đối với thẻ ghi nợ bạch kim, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 2,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Hạn mức tối đa của thẻ ghi nợ bạch kim là 20,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên
+theo quy định nội bộ.
+Mức phí áp dụng cho quyền và nghĩa vụ của thẻ ghi nợ bạch kim là 300,000 đồng mỗi lần, đã bao gồm thuế giá
+trị gia tăng.
+Mức phí áp dụng cho quyền và nghĩa vụ của thẻ ghi nợ bạch kim là 300,000 đồng mỗi lần, đã bao gồm thuế giá",5,,rule_faithfulness
+Q17,"Theo POL-030, thời gian xử lý tối đa là bao nhiêu ngày?",Thời gian xử lý tối đa là 2 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.,POL-030:p4:c1,"[POL-030:p4:c1] hồ sơ hợp lệ.
+Thời gian xử lý tối đa là 2 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Trang 4 — Lưu hành nội bộ — POL‐030",5,,rule_faithfulness
+Q18,"Theo POL-055, thiếu giấy tờ thì yêu cầu bị trả lại trong bao nhiêu ngày?",yêu cầu bị trả lại trong 15 ngày.,POL-055:p2:c0,"[POL-055:p2:c0] # Hạn mức
+Trường hợp tranh chấp, khách hàng phải thông báo trong 15 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 15 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Thời gian xử lý tối đa là 15 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 15 ngày.
+Thời gian xử lý tối đa là 15 ngày làm việc kể từ khi nhận đủ hồ s",5,,rule_faithfulness
+Q19,"Đối với tiết kiệm trẻ, khách hàng phải thông báo tranh chấp trong bao nhiêu ngày?","Trường hợp tranh chấp, khách hàng phải thông báo trong 3 ngày kể từ ngày phát sinh giao dịch; quá thời hạn",POL-058:p1:c0,"[POL-058:p1:c0] # Bảo mật và xác thực
+Mức phí áp dụng cho bảo mật và xác thực của tiết kiệm trẻ là 500,000 đồng mỗi lần, đã bao gồm thuế giá trị gia
+tăng.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 3 ngày.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 3 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 3 ngày.
+Phiên bản 1 của quy định n",5,,rule_faithfulness
+Q20,Mức phí áp dụng cho thời hạn xử lý của thẻ ghi nợ vàng là bao nhiêu?,"Mức phí áp dụng cho thời hạn xử lý của thẻ ghi nợ vàng là 200,000 đồng mỗi lần, đã bao gồm thuế giá trị gia",POL-011:p5:c0,"[POL-011:p5:c0] # Quyền và nghĩa vụ
+Đối với thẻ ghi nợ vàng, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 1,000,000 đồng/tháng và
+không có nợ quá hạn tại thời điểm đề nghị.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 5 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Mức phí áp dụng cho thời hạn xử lý của thẻ ghi nợ vàng là 200,000 đồng mỗi lần, đã bao gồm thuế giá trị gia
+tăng.
+Hạn mức tối đa của thẻ ghi nợ vàng là 10,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên theo
+quy định nội bộ.
+Đối với thẻ ghi nợ vàng, khách hàng cần đáp",5,,rule_faithfulness
+Q21,"Đối với vay tiêu dùng gia đình, khách hàng cần thu nhập tối thiểu bao nhiêu mỗi tháng?","Đối với vay tiêu dùng gia đình, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 20,000,000 đồng/tháng",POL-052:p4:c0,"[POL-052:p4:c0] # Bảo mật và xác thực
+Mức phí áp dụng cho hạn mức của vay tiêu dùng gia đình là 500,000 đồng mỗi lần, đã bao gồm thuế giá trị gia
+tăng.
+Hạn mức tối đa của vay tiêu dùng gia đình là 200,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên
+theo quy định nội bộ.
+Hạn mức tối đa của vay tiêu dùng gia đình là 200,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên
+theo quy định nội bộ.
+Đối với vay tiêu dùng gia đình, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 20,000,000 đồng/tháng
+và không có nợ quá hạn tại thời điểm đề nghị.
+Đối với vay tiêu dùng gia đình, khách hàng cần đá",5,,rule_faithfulness
+Q22,Hạn mức tối đa của vay tiêu dùng doanh nghiệp là bao nhiêu?,"Hạn mức tối đa của vay tiêu dùng doanh nghiệp là 200,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm",POL-042:p3:c0,"[POL-042:p3:c0] # Điều kiện mở
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 3 ngày.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 3 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Hạn mức tối đa của vay tiêu dùng doanh nghiệp là 200,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm
+ưu tiên theo quy định nội bộ.
+Hạn mức tối đa của vay tiêu dùng doanh nghiệp là 200,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm
+ưu tiên theo quy định nội bộ.
+Hồ sơ bao gồm giấy tờ t",5,,rule_faithfulness
+Q23,Thời gian xử lý tối đa của tài khoản thanh toán cao cấp là bao nhiêu ngày?,Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.,POL-034:p3:c0,"[POL-034:p3:c0] # Điều kiện mở
+Đối với tài khoản thanh toán cao cấp, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 10,000,000
+đồng/tháng và không có nợ quá hạn tại thời điểm đề nghị.
+Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Mức phí áp dụng cho bảo mật và xác thực của tài khoản thanh toán cao cấp là 0 đồng mỗi lần, đã bao gồm
+thuế giá trị gia tăng.
+Trang 3 — Lưu hành nội bộ — POL‐034",5,,rule_faithfulness
+Q24,"Đối với thẻ tín dụng doanh nghiệp, thiếu giấy tờ thì yêu cầu bị trả lại trong bao nhiêu ngày?",yêu cầu bị trả lại trong 1 ngày.,POL-040:p1:c1,"[POL-040:p1:c1] t kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 1 ngày.
+Hạn mức tối đa của thẻ tín dụng doanh nghiệp là 10,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu
+tiên theo quy định nội bộ.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 1 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Trang 1 — Lưu hành nội bộ — POL‐040",5,,rule_faithfulness
+Q25,"Theo POL-010, khách hàng phải thông báo tranh chấp trong bao nhiêu ngày?","Trường hợp tranh chấp, khách hàng phải thông báo trong 3 ngày kể từ ngày phát sinh giao dịch; quá thời hạn",POL-010:p3:c0,"[POL-010:p3:c0] # Hạn mức
+Mức phí áp dụng cho điều kiện mở của thẻ tín dụng vàng là 200,000 đồng mỗi lần, đã bao gồm thuế giá trị gia
+tăng.
+Hạn mức tối đa của thẻ tín dụng vàng là 100,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên
+theo quy định nội bộ.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 3 ngày.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 3 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Trang 3 — Lưu hành nội bộ — POL‐010",5,,rule_faithfulness
+Q26,"Theo POL-024, mức phí áp dụng cho thời hạn xử lý là bao nhiêu?","Mức phí áp dụng cho thời hạn xử lý của tài khoản thanh toán kim cương là 50,000 đồng mỗi lần, đã bao gồm",POL-024:p1:c0,"[POL-024:p1:c0] # Thời hạn xử lý
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 45 ngày.
+Mức phí áp dụng cho thời hạn xử lý của tài khoản thanh toán kim cương là 50,000 đồng mỗi lần, đã bao gồm
+thuế giá trị gia tăng.
+Mức phí áp dụng cho thời hạn xử lý của tài khoản thanh toán kim cương là 50,000 đồng mỗi lần, đã bao gồm
+thuế giá trị gia tăng.
+Đối với tài khoản thanh toán kim cương, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 20,000,000
+đồng/tháng và không có nợ quá hạn tại thời điểm đề nghị.
+Trang 1 — Lưu hành nội",5,,rule_faithfulness
+Q27,"Theo POL-040, khách hàng cần thu nhập tối thiểu bao nhiêu mỗi tháng?","Hạn mức tối đa của thẻ tín dụng doanh nghiệp là 10,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu",POL-040:p1:c1,"[POL-040:p1:c1] t kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 1 ngày.
+Hạn mức tối đa của thẻ tín dụng doanh nghiệp là 10,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu
+tiên theo quy định nội bộ.
+Trường hợp tranh chấp, khách hàng phải thông báo trong 1 ngày kể từ ngày phát sinh giao dịch; quá thời hạn
+trên, ngân hàng không chịu trách nhiệm xử lý.
+Trang 1 — Lưu hành nội bộ — POL‐040",3,,rule_faithfulness
+Q28,"Theo POL-036, hạn mức tối đa là bao nhiêu?","Hạn mức tối đa của thẻ ghi nợ số hoá là 100,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên",POL-036:p4:c0,"[POL-036:p4:c0] # Bảo mật và xác thực
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 7 ngày.
+Thời gian xử lý tối đa là 7 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+Hạn mức tối đa của thẻ ghi nợ số hoá là 100,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên
+theo quy định nội bộ.
+Phiên bản 1 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Mức phí áp dụng cho xử lý tranh chấp của thẻ ghi nợ số hoá là 50,000 đồng mỗi lần, đã bao gồm thuế giá trị
+gia tăng.
+Trang 4 — Lư",5,,rule_faithfulness
+Q29,"Theo POL-032, thời gian xử lý tối đa là bao nhiêu ngày?",Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.,POL-032:p2:c1,"[POL-032:p2:c1] cấp, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 20,000,000 đồng/tháng
+và không có nợ quá hạn tại thời điểm đề nghị.
+Thời gian xử lý tối đa là 5 ngày làm việc kể từ khi nhận đủ hồ sơ hợp lệ.
+## Biểu phí tham chiếu
+| Loại giao dịch | Phí | Thời gian xử lý |
+|‐‐‐|‐‐‐|‐‐‐|
+| Chuyển khoản nội bộ | 200,000 đ | 2 ngày |
+| Chuyển khoản liên ngân hàng | 50,000 đ | 2 ngày |
+| Tra soát | 150,000 đ | 45 ngày |
+Trang 2 — Lưu hành nội bộ — POL‐032",5,,rule_faithfulness
+Q30,"Theo POL-020, thiếu giấy tờ thì yêu cầu bị trả lại trong bao nhiêu ngày?",yêu cầu bị trả lại trong 2 ngày.,POL-020:p4:c0,"[POL-020:p4:c0] # Quyền và nghĩa vụ
+Đối với thẻ tín dụng kim cương, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu 2,000,000 đồng/tháng
+và không có nợ quá hạn tại thời điểm đề nghị.
+Phiên bản 2 của quy định này thay thế toàn bộ các phiên bản trước đó kể từ ngày hiệu lực ghi trên trang bìa.
+Hồ sơ bao gồm giấy tờ tuỳ thân, chứng minh thu nhập và bản gốc hợp đồng đã ký. Thiếu bất kỳ giấy tờ nào thì
+yêu cầu bị trả lại trong 2 ngày.
+Hạn mức tối đa của thẻ tín dụng kim cương là 20,000,000 đồng, trừ trường hợp khách hàng thuộc nhóm ưu tiên
+theo quy định nội bộ.
+Thời gian xử lý tối đa là 2 ngày làm việc kể từ",5,,rule_faithfulness
