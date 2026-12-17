@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | accepted |
+| Status | accepted (legacy corpus v1 measurement; needs an LLM re-run on v2) |
 | Date | 2026-12-17 |
 | Deciders | Nguyen Hong Nhat Long |
 | Related design doc | docs/design/001-ingestion-retrieval.md |

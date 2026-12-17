@@ -2,20 +2,27 @@
 
 ## Metrics and thresholds
 
+Measured on golden set v2 (150 questions: 120 answerable, 30 unanswerable) and corpus v2
+(61 PDFs, 244 pages), see `reports/README.md`.
+
 | Metric | Definition | How measured | Threshold | Status |
 |---|---|---|---|---|
-| Recall@5 | any gold chunk in top 5 | `scripts/eval_retrieval.py` on 120 answerable questions | >= 0.85 | named 0.983, unnamed 0.806 |
-| MRR | mean reciprocal rank of first gold chunk | same script | >= 0.75 | 0.701 |
-| Citation precision | share of cited chunks that support the answer | `scripts/eval_answer.py` / `eval_grounded.py`: cited chunk contains `answer_hint` | >= 0.90 | 0.592 extractive, 0.599 grounded |
-| Refusal accuracy | share of unanswerable questions refused | `scripts/eval_answer.py` / `eval_grounded.py` | >= 0.80 | 0.60 extractive, 1.00 grounded |
-| Faithfulness | judge rubric 1–5, normalized 0–1 | `scripts/eval_grounded.py --judge` | >= 0.85 | 3.32/5 self-graded |
-| Judge–human kappa | Cohen's kappa on 30 judge/human pairs | not run (no independent judge labels) | >= 0.60 | not measured |
+| Recall@5 | any supporting chunk in top 5 | `scripts/eval_retrieval.py` on 120 answerable questions | >= 0.85 | named 1.000, unnamed 1.000 |
+| MRR | mean reciprocal rank of first supporting chunk | same script | >= 0.75 | 0.8196 |
+| Citation precision | share of cited chunks that support the answer | `scripts/eval_answer.py`: cited chunk belongs to the target document, contains the fact-family cue and the exact value as a whole fact | >= 0.90 | 0.975 extractive; grounded 0.599 is legacy corpus v1 |
+| Refusal accuracy | share of unanswerable questions refused | `scripts/eval_answer.py` / `eval_grounded.py` | >= 0.80 | 1.00 extractive (n=30); grounded 1.00 is legacy |
+| Faithfulness | judge rubric 1–5, normalized 0–1 | `scripts/eval_grounded.py --judge` | >= 0.85 | 3.32/5 self-graded, legacy corpus v1 |
+| Judge–human kappa | Cohen's kappa on 30 judge/human pairs | `scripts/make_human_eval.py`, then `scripts/kappa.py` | >= 0.60 | not measured; 30-item CSV prepared |
 
-Read every number as conditional on the corpus: the golden set is templated from corpus facts.
-A deterministic 80/20 `split` field was added after the first measurements, so held-out is a
-post-hoc sanity check, not an untouched holdout: retrieval recall@5 is 0.875 dev (n=96) vs
-0.958 held-out (n=24); extractive citation precision 0.604 vs 0.542, refusal 0.625 (n=8) vs
-0.500 (n=2). See `reports/heldout_split.md` and `reports/m2-answer.md`.
+Read every number as conditional on the corpus: golden set v2 removes the v1 ambiguity by
+giving each document one unique product name and one fee/limit/income/duration value, with
+six fact families (fee, limit, income, process, return, dispute). Because a question names
+either the document id or the exact product name, retrieval can filter to one document; the
+`routed-no-filter` row in `reports/m1-retrieval.md` is the ablation. A deterministic 80/20
+`split` field is post-hoc: tuning uses the full set, so held-out is a sanity check.
+Retrieval recall@5 is 1.000 dev / 1.000 held-out (n=93 / 27); extractive citation precision
+0.978 vs 0.963, refusal 1.000 vs 1.000. See `reports/heldout_split.md` and
+`reports/m2-answer.md`.
 
 ## Faithfulness judge rubric (1–5)
 
@@ -31,27 +38,35 @@ Normalize: `(score - 1) / 4`. A 3.32/5 mean is 0.58 normalized.
 
 ## Citation check (automated)
 
-A citation passes when the cited chunk contains the golden `answer_hint` (the value the
-question asks for) and, for named-doc questions, belongs to the named document. This checks
-that the chunk supports the value; it does not check that the sentence answers the question.
+A citation passes when the cited chunk belongs to the target document (`row.doc_id`), contains
+the fact-family cue (e.g. "Mức phí áp dụng cho" for fee, "Thời gian xử lý tối đa" for
+process) and states the value as a whole fact (`1 ngày` does not match `10 ngày`; amounts
+carry `đồng`). This checks evidence grounding and fact identity; it does not judge prose.
 
 ## Refusal check
 
 - True refusal: an unanswerable question (`gold == []`) returns `refused: true` and no
   citations.
-- False refusal: an answerable question returns `refused: true`. Not measured as a separate
-  rate yet; grounded mode refused or lost 39/120 answerable questions.
+- Entity gate: when chunks carry product metadata, a question that names neither an indexed
+  document id nor an exact product name is refused, because twelve variants can share a base
+  product name with different values. Base-product-only questions are therefore refused by
+  design on this corpus.
+- False refusal: share answered on 120 answerable questions is 1.000; refusal on the 30
+  unanswerable questions is 1.000 (`reports/m2-answer.md`). The golden unanswerable set is
+  the same one used to tune the threshold, so this is optimistic.
 
-## Judge calibration protocol (not yet run)
+## Judge calibration protocol
 
-1. Sample 30 answer pairs stratified by score band.
-2. A human labels each pair with the same 1–5 rubric without seeing the judge score; record
-   `human_score` and `judge_score` in `docs/human_eval.csv` (copy the header from
-   `docs/human_eval_template.csv`).
-3. Compute Cohen's kappa: `python scripts/kappa.py --path docs/human_eval.csv` (threshold 0.60).
+1. `python scripts/make_human_eval.py` writes 30 stratified samples to `docs/human_eval.csv`
+   (question, answer, citations, context, `judge_score`, blank `human_score`). Without an LLM
+   the judge is the deterministic `rule_faithfulness` stand-in in `src/rag/human_eval.py`
+   (currently 29 fives and 1 three); with `LLM_BASE_URL`/`LLM_API_KEY`/`LLM_MODEL` set it
+   uses grounded answers and the model judge.
+2. A person fills `human_score` (1–5) without looking at `judge_score`.
+3. `python scripts/kappa.py --path docs/human_eval.csv` computes Cohen's kappa (threshold 0.60).
 4. Accept judge scores only if kappa >= 0.60; otherwise revise the rubric and repeat.
 
-Until this runs, judge numbers from a model grading its own answers are smoke signals only.
+Until a person fills the column, judge numbers are calibration candidates only.
 
 ## Prompt and retrieval versioning
 

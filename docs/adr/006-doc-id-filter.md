@@ -60,6 +60,17 @@ The unnamed half is unchanged by design; it is the next bottleneck.
 - What becomes harder later: a question that names a document but asks about a conflicting
   version still trusts the id; no version/date disambiguation exists.
 
+## Update — superseded measurements (golden v2, corpus v2)
+
+The numbers above were measured on golden v1 (130 questions) and are kept as history. Golden
+v2 (ADR 007) gives every document a unique product name and one value per fact family;
+ADR 008 extends this filter to exact product names and replaces equal-weight RRF with
+min-max weighted fusion. On golden v2, `routed` with the document/product filter reaches
+recall@5 1.000 named / 1.000 unnamed and MRR 0.8196, versus 0.600 / 0.900 and MRR 0.685 for
+`routed-no-filter` (`reports/m1-retrieval.md`). Citation precision is 0.975 and refusal
+accuracy 1.000 (`reports/m2-answer.md`). See ADR 007 and ADR 008 for the current numbers and
+caveats.
+
 ## Revisit trigger
 
 Reopen when questions are generated from real multi-version policies, or when unnamed
