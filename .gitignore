@@ -35,4 +35,5 @@ Thumbs.db
 
 # Local artifacts
 reports/local/
+logs/
 *.log

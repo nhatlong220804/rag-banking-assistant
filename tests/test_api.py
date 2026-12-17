@@ -1,6 +1,7 @@
 
 """API guardrails: injection refusal, PII redaction, and rate limiting."""
 
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -8,6 +9,7 @@ from fastapi import HTTPException
 
 from src.api import main
 from src.guardrails.limits import RateLimiter
+from src.rag.trace import Tracer
 
 
 class StubTools:
@@ -69,3 +71,29 @@ def test_a_caller_over_the_rate_limit_gets_429(monkeypatch):
         )
 
     assert error.value.status_code == 429
+
+
+def test_chat_returns_a_trace_id_and_writes_a_trace(monkeypatch, tmp_path):
+    tools = StubTools(
+        result={
+            "answer": "Phí là 200.000 đồng.",
+            "citations": ["DOC:p1:c0"],
+            "scores": [("DOC:p1:c0", 0.9)],
+            "refused": False,
+            "mode": "extractive",
+        }
+    )
+    tracer = Tracer(tmp_path / "traces.jsonl")
+    monkeypatch.setattr(
+        main, "state", {"tools": tools, "limiter": RateLimiter(), "tracer": tracer}
+    )
+
+    response = main.chat(
+        main.ChatRequest(question="phí thường niên là bao nhiêu"), request_from()
+    )
+
+    assert response.trace_id
+    row = json.loads((tmp_path / "traces.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert row["trace_id"] == response.trace_id
+    assert row["scores"] == [["DOC:p1:c0", 0.9]]
+    assert row["latency_ms"] >= 0

@@ -33,6 +33,7 @@ class Generated:
     citations: list[str] = field(default_factory=list)
     refused: bool = False
     reason: str = ""
+    scores: list[tuple[str, float]] = field(default_factory=list)
 
 
 class GroundedAnswerer:
@@ -46,6 +47,7 @@ class GroundedAnswerer:
         if not hits:
             return Generated(REFUSAL, refused=True, reason="no retrieval hits")
 
+        scores = [(hit.chunk.chunk_id, float(hit.score)) for hit in hits]
         context = "\n\n".join(
             f"[{hit.chunk.chunk_id}] (doc {hit.chunk.doc_id}, trang {hit.chunk.page})\n"
             f"{hit.chunk.text}"
@@ -54,13 +56,15 @@ class GroundedAnswerer:
         reply = self.llm.complete(SYSTEM, f"TÀI LIỆU:\n{context}\n\nCÂU HỎI: {question}")
 
         if reply.strip().startswith(REFUSAL):
-            return Generated(REFUSAL, refused=True, reason="model refused")
+            return Generated(REFUSAL, refused=True, reason="model refused", scores=scores)
 
         citations = [chunk_id for chunk_id in CITATION.findall(reply) if chunk_id in {
             hit.chunk.chunk_id for hit in hits
         }]
         if not citations:
             # An uncited answer is unusable in a compliance workflow, whatever it says.
-            return Generated(REFUSAL, refused=True, reason="answer had no valid citation")
+            return Generated(
+                REFUSAL, refused=True, reason="answer had no valid citation", scores=scores
+            )
 
-        return Generated(reply.strip(), citations=citations)
+        return Generated(reply.strip(), citations=citations, scores=scores)

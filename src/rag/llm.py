@@ -10,12 +10,24 @@ from __future__ import annotations
 import json
 import os
 import urllib.request
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 
 class LLM(Protocol):
     def complete(self, system: str, user: str) -> str: ...
+
+
+def estimate_cost(tokens_in: int, tokens_out: int) -> float | None:
+    """Cost in USD when both per-million token prices are configured, else None."""
+    price_in = os.environ.get("LLM_PRICE_IN_PER_1M")
+    price_out = os.environ.get("LLM_PRICE_OUT_PER_1M")
+    if price_in is None or price_out is None:
+        return None
+    return (
+        tokens_in / 1_000_000 * float(price_in)
+        + tokens_out / 1_000_000 * float(price_out)
+    )
 
 
 @dataclass
@@ -24,6 +36,8 @@ class OpenAICompatible:
     api_key: str
     model: str
     timeout: float = 300.0
+    last_tokens_in: int | None = field(default=None, init=False)
+    last_tokens_out: int | None = field(default=None, init=False)
 
     def complete(self, system: str, user: str) -> str:
         payload = json.dumps(
@@ -47,6 +61,9 @@ class OpenAICompatible:
         )
         with urllib.request.urlopen(request, timeout=self.timeout) as response:
             body = json.loads(response.read().decode("utf-8"))
+        usage = body.get("usage") or {}
+        self.last_tokens_in = usage.get("prompt_tokens")
+        self.last_tokens_out = usage.get("completion_tokens")
         return body["choices"][0]["message"]["content"]
 
 
