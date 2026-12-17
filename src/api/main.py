@@ -5,13 +5,18 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
+
+from src.guardrails.injection import detect_injection
+from src.guardrails.limits import MAX_QUESTION_CHARS, RateLimiter
+from src.guardrails.pii import redact
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "data" / "corpus"
 DB = ROOT / "data" / "policies.db"
 MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+BLOCKED = "Yêu cầu bị chặn bởi bộ lọc an toàn."
 
 state: dict[str, object] = {}
 
@@ -37,6 +42,7 @@ async def lifespan(app: FastAPI):
 
         state["llm_configured"] = from_env() is not None
         state["tools"] = Tools(state["index"], DB, llm=from_env())
+        state["limiter"] = RateLimiter()
         state["loaded"] = True
     except Exception as error:  # noqa: BLE001 - a missing corpus must not crash the app
         state["loaded"] = False
@@ -48,7 +54,7 @@ app = FastAPI(title="policy assistant", version="0.1.0", lifespan=lifespan)
 
 
 class ChatRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=500)
+    question: str = Field(min_length=3, max_length=MAX_QUESTION_CHARS)
 
 
 class ChatResponse(BaseModel):
@@ -71,14 +77,30 @@ def health() -> dict:
 
 
 @app.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest) -> ChatResponse:
+def chat(payload: ChatRequest, request: Request) -> ChatResponse:
     tools = state.get("tools")
     if tools is None:
         raise HTTPException(status_code=503, detail="corpus_not_loaded")
 
+    limiter = state.setdefault("limiter", RateLimiter())
+    client = request.client.host if request.client else "unknown"
+    if not limiter.allow(client):
+        raise HTTPException(status_code=429, detail="rate_limited")
+
+    question = payload.question
+    if detect_injection(question) is not None:
+        return ChatResponse(
+            answer=BLOCKED,
+            citations=[],
+            tool="guardrail",
+            refused=True,
+            mode="guardrail",
+        )
+    question = redact(question)
+
     from src.agent.router import choose
 
-    tool = choose(request.question)
+    tool = choose(question)
 
     if tool == "count_facts":
         result = tools.count_facts("amount")
@@ -89,7 +111,7 @@ def chat(request: ChatRequest) -> ChatResponse:
             refused=False,
         )
 
-    result = tools.search_policy(request.question)
+    result = tools.search_policy(question)
     return ChatResponse(
         answer=result["answer"],
         citations=result["citations"],
