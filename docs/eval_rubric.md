@@ -42,8 +42,10 @@ that the chunk supports the value; it does not check that the sentence answers t
 ## Judge calibration protocol (not yet run)
 
 1. Sample 30 answer pairs stratified by score band.
-2. A human labels each pair with the same 1–5 rubric without seeing the judge score.
-3. Compute Cohen's kappa on the 5-point labels (or binarized pass/fail if labels are noisy).
+2. A human labels each pair with the same 1–5 rubric without seeing the judge score; record
+   `human_score` and `judge_score` in `docs/human_eval.csv` (copy the header from
+   `docs/human_eval_template.csv`).
+3. Compute Cohen's kappa: `python scripts/kappa.py --path docs/human_eval.csv` (threshold 0.60).
 4. Accept judge scores only if kappa >= 0.60; otherwise revise the rubric and repeat.
 
 Until this runs, judge numbers from a model grading its own answers are smoke signals only.
