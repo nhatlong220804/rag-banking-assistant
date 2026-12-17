@@ -82,10 +82,10 @@ Response: {
   "citations": ["POL-001:p2:c0"],
   "tool": "search_policy" | "count_facts" | "guardrail",
   "refused": bool,
-  "mode": "extractive" | "grounded" | "guardrail",
+  "mode": "extractive" | "grounded" | "extractive_fallback" | "guardrail",
   "trace_id": str
 }
-Errors: 422 validation | 429 rate_limited | 503 corpus_not_loaded
+Errors: 422 validation | 429 rate_limited | 503 corpus_not_loaded | 503 fact_database_missing
 
 GET /health
 Response: {status, chunks, documents, llm_configured, cache{hits,misses,size,hit_rate}, error}
@@ -129,8 +129,8 @@ and `ExtractiveAnswerer.answer(question) -> Answer(text, citations, refused, ove
 | PII in question | regex redaction | masked before tool, cache, and trace | normal answer | n/a |
 | Over-limit input | pydantic `max_length=500` | 422 validation error | 422 | n/a |
 | Rate limit exceeded | sliding window per client host (30/60s) | 429, no tool call | 429 `rate_limited` | count of 429s |
-| LLM API timeout or error | urllib raises | currently propagates; switch LLM_* off to use extractive | 500 | **known gap**, see §10 |
-| `count_facts` missing DB | `FileNotFoundError` | propagates | 500 | **known gap**, see §10 |
+| LLM API timeout or error | urllib raises | `Tools.search_policy` falls back to the extractive answerer | extractive answer, `mode="extractive_fallback"` | trace mode=extractive_fallback |
+| `count_facts` missing DB | `FileNotFoundError` | 503 `fact_database_missing` | 503 | healthcheck / 5xx rate |
 
 ## 6. Rollout and rollback
 
@@ -165,7 +165,7 @@ faithfulness 2.93/5. The named-half and citation-precision targets are missed (�
 | Citation precision capped by top-1 citation | high | compliance answer cites a supporting-but-not-best chunk | grounded mode cites model-chosen chunk; top-k citation candidate still open | precision stays ~0.5 after rerank |
 | Judge is the same model that answered | high | self-grade is not independent | keep kappa unmeasured until a second judge/human labels | kappa < 0.6 |
 | In-memory index rebuilds at every start | medium | slow cold start for larger corpus | fine at 330 chunks; measure before scaling | startup > 10s |
-| LLM errors surface as 500 | medium | request fails instead of extractive fallback | documented; add fallback in a follow-up | 500 rate |
+| LLM errors degrade answers | medium | grounded citations lost until model recovers | extractive fallback keeps the endpoint answering | trace mode=extractive_fallback |
 
 ## 9. Open questions
 
@@ -173,7 +173,6 @@ faithfulness 2.93/5. The named-half and citation-precision targets are missed (�
   ADR 002 has a 3-model comparison.
 - [ ] Create a held-out slice and a real (non-templated) question set.
 - [ ] Calibrate judge against human labels (30 pairs) and compute Cohen's kappa.
-- [ ] Add LLM-timeout fallback to the extractive answerer.
 
 ## 10. Spec vs reality
 
@@ -188,4 +187,4 @@ faithfulness 2.93/5. The named-half and citation-precision targets are missed (�
 | Refusal from retrieval score threshold | Lexical overlap threshold 0.2; RRF scores are not comparable across modes | refusal policy written around overlap + citation guard | 004 |
 | Citation per claim | Extractive cites the top chunk; grounded rejects answers with no in-context citation | citation precision reported for both modes | 004 |
 | Judge calibration with kappa >= 0.6 | No human calibration; judge was the same local 7B model (self-graded 2.93/5) | reported as a self-grade, not an independent measure | — |
-| LLM timeout falls back, no 500 | Error propagates to the API today | documented as a known gap in runbook and §5.4 | — |
+| LLM timeout falls back, no 500 | First implementation let the error propagate; now `search_policy` catches it and answers extractively | `mode="extractive_fallback"` in response and trace, covered by a test | — |

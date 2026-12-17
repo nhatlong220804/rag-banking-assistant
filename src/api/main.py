@@ -141,7 +141,10 @@ def chat(payload: ChatRequest, request: Request) -> ChatResponse:
     tool = choose(question)
 
     if tool == "count_facts":
-        result = tools.count_facts("amount")
+        try:
+            result = tools.count_facts("amount")
+        except FileNotFoundError as error:
+            raise HTTPException(status_code=503, detail="fact_database_missing") from error
         return finish(
             ChatResponse(
                 trace_id=trace_id,

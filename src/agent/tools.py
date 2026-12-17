@@ -36,6 +36,9 @@ class Tools:
             GroundedAnswerer(index, llm) if llm is not None
             else ExtractiveAnswerer(index, min_overlap=min_overlap)
         )
+        self.fallback = (
+            ExtractiveAnswerer(index, min_overlap=min_overlap) if llm is not None else None
+        )
 
     def search_policy(self, query: str, k: int = 5) -> dict:
         key = f"{k}|{normalize(query)}"
@@ -43,8 +46,14 @@ class Tools:
         if cached is not None:
             return dict(cached)
 
-        answer = self.answerer.answer(query)
-        mode = "grounded" if isinstance(self.answerer, GroundedAnswerer) else "extractive"
+        try:
+            answer = self.answerer.answer(query)
+            mode = "grounded" if isinstance(self.answerer, GroundedAnswerer) else "extractive"
+        except Exception:  # noqa: BLE001 - a failed LLM call must not fail the request
+            if self.fallback is None:
+                raise
+            answer = self.fallback.answer(query)
+            mode = "extractive_fallback"
         result = {
             "tool": "search_policy",
             "answer": answer.text,
