@@ -21,7 +21,8 @@ The project was built solo, on a laptop without a GPU, with no paid API in the d
 1. **Ingestion**: pymupdf parsing, repeated header/footer removal, fixed-600/80 chunks with
    `{doc_id}:p{page}:c{index}` citation ids.
 2. **Retrieval**: BM25 + multilingual dense embeddings fused with RRF; routing sends document
-   ids and quoted phrases to BM25 and paraphrase questions to hybrid.
+   ids and quoted phrases to BM25 and paraphrase questions to hybrid; questions that name a
+   document id are filtered to that document before ranking (ADR 006).
 3. **Answering**: an extractive answerer (default, cannot hallucinate) and an optional grounded
    answerer that must cite a chunk which was in the retrieved context.
 4. **Serving**: FastAPI `/chat`, `/chat/stream`, `/health`; Docker image with the corpus built
@@ -36,22 +37,23 @@ The project was built solo, on a laptop without a GPU, with no paid API in the d
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Does hybrid + routing beat either retriever? | routed: **0.810 named / 0.806 unnamed**, MRR 0.628 | [m1](../reports/m1-retrieval.md) |
+| Does hybrid + routing beat either retriever? | routed + doc-id filter: **0.983 named / 0.806 unnamed**, MRR 0.701 | [m1](../reports/m1-retrieval.md), [ADR 006](adr/006-doc-id-filter.md) |
 | Does the reranker help enough? | positive on a 30-question subset, but **not adopted**: ~0.4 s/pair on CPU (~4 s/query) | [m1](../reports/m1-retrieval.md), [ADR 003](adr/003-hybrid-rerank.md) |
 | Does query rewriting help? | **no recall gain** on the subset; multi-query MRR flat, HyDE lower; not adopted | [rewrite](../reports/rewrite.md), [ADR 005](adr/005-query-rewrite.md) |
-| Which embedding model? | MiniLM-L12-v2: **0.806 unnamed recall**, MRR 0.628, 3.3 ms/query | [embedding benchmark](../reports/embedding_benchmark.md), [ADR 002](adr/002-embedding-model.md) |
+| Which embedding model? | MiniLM-L12-v2: **0.806 unnamed recall**, MRR 0.701, 29.9 ms/query | [embedding benchmark](../reports/embedding_benchmark.md), [ADR 002](adr/002-embedding-model.md) |
 | Can the system refuse? | extractive refusal **0.60**; grounded refusal **10/10** on unanswerable questions | [m2](../reports/m2-answer.md), [m3](../reports/m3-grounded.md) |
-| Are citations real? | extractive precision 0.525, grounded 0.599; top-1 citation is the cap | [m2](../reports/m2-answer.md), [m3](../reports/m3-grounded.md) |
+| Are citations real? | extractive precision 0.592, grounded 0.599; top-1 citation and ambiguous templated questions cap it | [m2](../reports/m2-answer.md), [m3](../reports/m3-grounded.md) |
 | Is it fast? | p95 **73.9 ms** at 20 concurrent, **106.1 ms** at 50, 0 errors (guardrail raised) | [load test](../reports/load_test.md) |
-| Is it tested in CI? | 94 tests + lint + retrieval gate (baseline 0.7667, floor 0.73) | [test plan](test_plan.md), [ci](../reports/ci_eval.md) |
+| Is it tested in CI? | 100 tests + lint + retrieval gate (baseline 0.8333, floor 0.80) | [test plan](test_plan.md), [ci](../reports/ci_eval.md) |
 
 ## Decisions and trade-offs
 
 | Decision | Alternative rejected | Why |
 |---|---|---|
 | Fixed-600/80 chunks | heading-aware; 300/40 | Best routed recall and MRR after the Unicode rebuild; heading lost 0.17 named recall |
-| Multilingual MiniLM via fastembed | potion (faster), mpnet (larger) | Best unnamed recall/MRR; local, $0 API cost; 3.3 ms/query |
+| Multilingual MiniLM via fastembed | potion (faster), mpnet (larger) | Best unnamed recall/MRR; local, $0 API cost; ~30 ms/query |
 | Routed retrieval (BM25 ids, hybrid otherwise) | BM25 only, dense only, unconditional hybrid | Each single mode fails one half of the golden set |
+| Filter candidates to the named `doc_id` | Routing alone | Named recall 0.810 → 0.983, MRR 0.628 → 0.701; implements the planned metadata filter |
 | Reranker off by default | adopt cross-encoder | ~4 s/query on CPU breaks the latency target; measured, documented |
 | Query rewriting off by default | multi-query, HyDE | No recall gain on the measured subset; +2.8 s and one LLM call |
 | Citation guard in code | prompt-only citation instruction | A model that hallucinates cannot ship an uncited answer |

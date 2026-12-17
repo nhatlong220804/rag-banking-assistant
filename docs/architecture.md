@@ -32,7 +32,7 @@ sequenceDiagram
 | Ingestion | PDF → pages, repeated header/footer removal | `src/rag/ingest.py` |
 | Chunking | fixed-600/80 (selected) and heading-aware (measured) | `src/rag/chunk.py` |
 | Index | BM25, dense vectors, RRF fusion | `src/rag/retrieve.py` |
-| Routing | ids/quoted phrases → BM25, else hybrid | `src/rag/router.py` |
+| Routing | ids/quoted phrases → BM25, else hybrid; named doc id also filters candidates | `src/rag/router.py` |
 | Extractive answerer | quotes a sentence; cannot hallucinate; overlap refusal | `src/rag/answer.py` |
 | Grounded answerer | LLM + context budget + citation guard | `src/rag/generate.py` |
 | Tools | `search_policy`, parameterised `count_facts` (no free-form SQL) | `src/agent/tools.py` |

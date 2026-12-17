@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.1] - 2026-12-17
+
+### Added
+
+- Document-id metadata filter: when a question names a document id, retrieval candidates are
+  restricted to that document (`router.doc_id`, `HybridIndex.search(..., doc_id=...)`);
+  extractive, grounded, rewrite and evaluation callers pass the filter. See ADR 006.
+
+### Changed
+
+- Re-ran measurements: named recall@5 0.810 -> 0.983, MRR 0.628 -> 0.701, extractive citation
+  precision 0.525 -> 0.592, held-out recall 0.875 -> 0.958, CI gate 0.7667 -> 0.8333 with
+  floor raised from 0.73 to 0.80. Reports, README, case study, model card, rubric and ADRs
+  updated; grounded and rewrite reports still predate the filter (they need an LLM).
+
 ## [0.6.0] - 2026-12-17
 
 First measured release of the banking-policy RAG assistant. Earlier tags `v0.1.0` to `v0.5.0`

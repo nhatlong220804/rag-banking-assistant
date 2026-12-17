@@ -16,9 +16,9 @@ retrieval (identifier queries to BM25, others to hybrid):
 
 | Config | Chunks | Recall@5 named (n=58) | Recall@5 unnamed (n=62) | MRR (all) |
 |---|---|---|---|---|
-| fixed-600/80 | 302 | 0.8103 | 0.8065 | 0.6281 |
-| heading-600/80 | 328 | 0.6379 | 0.8065 | 0.4850 |
-| heading-300/40 | 509 | 0.4483 | 0.7097 | 0.3732 |
+| fixed-600/80 | 302 | 0.9828 | 0.8065 | 0.7013 |
+| heading-600/80 | 328 | 0.9655 | 0.8065 | 0.6400 |
+| heading-300/40 | 509 | 0.8448 | 0.7097 | 0.4976 |
 
 These numbers were measured after the corpus was rebuilt with a Unicode font (the earlier
 Helvetica PDFs had Vietnamese diacritics replaced by `?`, which changed BM25 tokenization)
@@ -28,16 +28,16 @@ and with chunking-agnostic support-id grading (`src/rag/golden.py`).
 
 | Option | Pros | Cons | Why not chosen |
 |---|---|---|---|
-| Fixed 600/80 | Best routed recall (0.810 / 0.806) and MRR (0.628); fewest chunks | Cuts through sections; no section label | **Chosen** |
-| Heading-aware 600/80 | Keeps section label | Named recall 0.638, unnamed 0.806, MRR 0.485 | Lower named recall and MRR |
-| Heading-aware 300/40 | Smaller context per chunk | Named recall 0.448; 509 chunks | Too small for identifier queries |
+| Fixed 600/80 | Best routed recall (0.983 / 0.806) and MRR (0.701); fewest chunks | Cuts through sections; no section label | **Chosen** |
+| Heading-aware 600/80 | Keeps section label | Named recall 0.966, unnamed 0.806, MRR 0.640 | Lower named recall and MRR |
+| Heading-aware 300/40 | Smaller context per chunk | Named recall 0.845; 509 chunks | Too small for identifier queries |
 | Semantic breakpoints | Could align to topic shifts | Not implemented; needs extra embedding pass | Deferred; no measurement to justify it |
 
 ## Decision
 
 Use fixed-size chunking with size 600 characters and overlap 80. On the clean-text golden set
-it gives the best routed recall (0.810 named / 0.806 unnamed) and the best MRR (0.628) of the
-three measured configurations. Heading-aware chunking was the choice on the earlier corrupted
+(with the doc-id metadata filter, ADR 006) it gives the best routed recall (0.983 named / 0.806
+unnamed) and the best MRR (0.701) of the three measured configurations. Heading-aware chunking was the choice on the earlier corrupted
 corpus; it was not kept after re-measurement.
 
 ## Consequences
