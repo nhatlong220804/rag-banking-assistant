@@ -11,6 +11,9 @@
   cost per query.
 - Traces: appended as JSON lines to `logs/traces.jsonl` (override with `TRACE_LOG`).
   Summary: `python scripts/summarize_traces.py --path logs/traces.jsonl`.
+- Load test against a running server: `python scripts/load_test.py --url http://127.0.0.1:8000
+  --concurrency 20,50 --requests 60`; writes `reports/load_test.md`. Raise `RATE_LIMIT` first
+  to measure raw capacity instead of the guardrail.
 
 ## Failure scenarios
 
@@ -23,7 +26,7 @@
 | Prompt injection in user question | Response `tool: guardrail`, `refused: true`; trace `tool=guardrail` | Expected. If a benign question is blocked, loosen the pattern in `src/guardrails/injection.py` and add a test |
 | Prompt injection inside a PDF | Trace shows normal answer/refusal; system prompt tells the model document text is data | Verify no uncited answer passes; add pattern to `scripts/build_corpus.py` only for tests |
 | PII in question | Redacted in tool input and trace (`[EMAIL]`, `[PHONE]`, `[CARD]`, `[ID]`) | Expected. If a format leaks, add a regex and a test in `tests/test_guardrails.py` |
-| Rate limit | 429 `rate_limited` | In-memory limiter: 30 requests / 60s per client host, single process. Restart resets it. Tune `RateLimiter` defaults in `src/guardrails/limits.py` if the demo is too strict |
+| Rate limit | 429 `rate_limited`; `/health` shows `rate_limit` | In-memory limiter: default 30 requests / 60s per client host, single process. Tune with `RATE_LIMIT` / `RATE_WINDOW_SECONDS`, or change `RateLimiter` defaults in `src/guardrails/limits.py`. Restart resets it |
 | `count_facts` database missing | `/chat` returns 503 `fact_database_missing` | Run `python scripts/build_sqlite.py`, restart |
 | Cache stale after corpus change | `/health` `cache.hit_rate` remains high for old questions | Restart the service; cache is in-memory and cleared on restart |
 

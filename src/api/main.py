@@ -46,7 +46,10 @@ async def lifespan(app: FastAPI):
 
         state["llm_configured"] = from_env() is not None
         state["tools"] = Tools(state["index"], DB, llm=from_env())
-        state["limiter"] = RateLimiter()
+        state["limiter"] = RateLimiter(
+            limit=int(os.environ.get("RATE_LIMIT", "30")),
+            window=float(os.environ.get("RATE_WINDOW_SECONDS", "60")),
+        )
         trace_log = os.environ.get("TRACE_LOG") or ROOT / "logs" / "traces.jsonl"
         state["tracer"] = Tracer(trace_log)
         state["loaded"] = True
@@ -75,13 +78,20 @@ class ChatResponse(BaseModel):
 @app.get("/health")
 def health() -> dict:
     tools = state.get("tools")
+    limiter = state.get("limiter")
     cache = tools.cache_stats() if hasattr(tools, "cache_stats") else {}
+    rate_limit = (
+        {"limit": limiter.limit, "window_seconds": limiter.window}
+        if limiter is not None
+        else {}
+    )
     return {
         "status": "ok" if state.get("loaded") else "degraded",
         "chunks": state.get("chunks", 0),
         "documents": state.get("docs", 0),
         "llm_configured": bool(state.get("llm_configured")),
         "cache": cache,
+        "rate_limit": rate_limit,
         "error": state.get("error"),
     }
 
