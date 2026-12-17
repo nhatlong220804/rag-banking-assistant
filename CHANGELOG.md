@@ -1,8 +1,10 @@
 # Changelog
 
-## [0.1.0] - 2026-12-17
+## [0.6.0] - 2026-12-17
 
-First measured release of the banking-policy RAG assistant.
+First measured release of the banking-policy RAG assistant. Earlier tags `v0.1.0` to `v0.5.0`
+are milestone snapshots from the build-up; `v0.6.0` is the tagged state that matches this
+changelog.
 
 ### Added
 
