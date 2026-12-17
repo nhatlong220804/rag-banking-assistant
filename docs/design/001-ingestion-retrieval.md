@@ -7,7 +7,7 @@
 | Status | approved |
 | Project | P2 |
 | Related ADRs | docs/adr/001-chunking.md, 002-embedding-model.md, 003-hybrid-rerank.md, 004-refusal-policy.md, 005-query-rewrite.md |
-| Measured results | reports/m1-retrieval.md, reports/m2-answer.md, reports/m3-grounded.md |
+| Measured results | reports/m1-retrieval.md, reports/m2-answer.md, reports/m3-grounded.md, reports/embedding_benchmark.md, reports/rewrite.md, reports/load_test.md |
 
 ## 1. Problem and why now
 
@@ -186,8 +186,6 @@ citation-precision targets are missed (§10).
 
 ## 9. Open questions
 
-- [ ] Run embedding benchmark for two more Vietnamese-friendly models before claiming
-  ADR 002 has a 3-model comparison.
 - [ ] Create a held-out slice and a real (non-templated) question set.
 - [ ] Calibrate judge against human labels (30 pairs) and compute Cohen's kappa.
 - [ ] Decide whether multi-query is worth a slow path (or async offline pass); it lifts
@@ -200,7 +198,7 @@ citation-precision targets are missed (§10).
 | Qdrant dense + BM25 service | In-memory `HybridIndex` (BM25Okapi + numpy) rebuilt at startup; no Qdrant container | docker-compose runs only the API | 003 |
 | 3 chunking strategies incl. semantic | Only `fixed` and `heading` implemented | semantic deferred; 3 configs measured | 001 |
 | Grid size {256,512,1024} x overlap {0,64,128} | Ran fixed-600/80, heading-600/80, heading-300/40 | chose heading-600/80 with evidence | 001 |
-| Embedding benchmark of 3 models | One model measured: `paraphrase-multilingual-MiniLM-L12-v2` | ADR 002 records a single-model decision and names the gap | 002 |
+| Embedding benchmark of 3 models | Ran MiniLM-L12-v2 (unnamed 0.910, MRR 0.426, 40 ms/q), potion-multilingual-128M (0.746, 1.4 ms/q) and mpnet-base-v2 (0.881, 100 ms/q, 230 s build) | kept MiniLM; ADR 002 updated with the 3-model table | 002 |
 | Reranker adopted if it improves metrics | Rerank lifts named recall to 0.604 but drops unnamed to 0.821 | implemented, measured, kept off by default | 003 |
 | Golden set 150 questions, 5 types, 20% held-out | 130 questions (120 answerable: 53 named / 67 unnamed; 10 unanswerable); types recorded as `days` and `unanswerable` because the amount regex expects dots while PDFs use commas; no held-out split | numbers reported as measured; gaps listed in §9 | — |
 | Refusal from retrieval score threshold | Lexical overlap threshold 0.2; RRF scores are not comparable across modes | refusal policy written around overlap + citation guard | 004 |
