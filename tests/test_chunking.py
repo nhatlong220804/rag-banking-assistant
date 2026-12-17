@@ -29,6 +29,23 @@ def test_a_line_unique_to_one_page_survives_cleaning():
     assert "riêng trang này" in cleaned[0]
 
 
+def test_a_repeated_content_paragraph_survives_cleaning():
+    paragraph = (
+        "Mức phí áp dụng cho hạn mức của thẻ ghi nợ cơ bản là 50,000 đồng mỗi lần, "
+        "đã bao gồm thuế giá trị gia tăng."
+    )
+    pages = [
+        f"NGÂN HÀNG SỐ\nTài liệu: DOC — Phiên bản 1\n{paragraph}\nTrang 1",
+        f"NGÂN HÀNG SỐ\nTài liệu: DOC — Phiên bản 1\n{paragraph}\nTrang 2",
+    ]
+
+    cleaned = clean_pages(pages)
+
+    assert all(paragraph in text for text in cleaned)
+    assert all("NGÂN HÀNG SỐ" not in text for text in cleaned)
+    assert all("Tài liệu: DOC" not in text for text in cleaned)
+
+
 def test_fixed_chunks_do_not_exceed_the_size():
     text = "x" * 2000
 
@@ -46,6 +63,14 @@ def test_heading_chunks_carry_the_section_name():
     sections = {chunk.section for chunk in chunks}
     assert "Phí" in sections
     assert "Hạn mức" in sections
+
+
+def test_chunks_carry_the_page_product():
+    pages = [Page(doc_id="DOC", number=1, text="# Phí\nNội dung", product="Thẻ thử nghiệm")]
+
+    chunks = chunk_pages(pages, strategy="fixed", size=100, overlap=10)
+
+    assert chunks and all(chunk.product == "Thẻ thử nghiệm" for chunk in chunks)
 
 
 def test_chunk_ids_are_unique():
