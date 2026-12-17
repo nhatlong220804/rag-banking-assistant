@@ -19,7 +19,7 @@ from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.rerank import FastEmbedReranker, rerank  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
-from src.rag.router import doc_id, route  # noqa: E402
+from src.rag.router import doc_id, product_doc_id, route  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
@@ -55,9 +55,14 @@ def evaluate(
         if not row["gold"]:
             continue
         gold = support_ids(row, chunks)
-        chosen = route(row["question"]) if mode in {"routed", "reranked"} else mode
+        routed_modes = {"routed", "reranked", "routed-no-filter"}
+        chosen = route(row["question"]) if mode in routed_modes else mode
         size = pool if pool is not None else (k * 4 if mode == "reranked" else k)
-        doc_filter = doc_id(row["question"]) if mode in {"routed", "reranked"} else None
+        doc_filter = None
+        if mode in {"routed", "reranked"}:
+            doc_filter = doc_id(row["question"]) or product_doc_id(
+                row["question"], index.products
+            )
         hits = index.search(row["question"], k=size, mode=chosen, doc_id=doc_filter)
         if mode == "reranked":
             hits = rerank(row["question"], hits, reranker, top_k=k)
@@ -103,7 +108,7 @@ def main() -> None:
     rerank_rows = [row for row in rows if row["gold"]][:30]
     for name, chunks in configs.items():
         index = HybridIndex(chunks, embedder=embedder)
-        for mode in ("bm25", "dense", "hybrid", "routed"):
+        for mode in ("bm25", "dense", "hybrid", "routed-no-filter", "routed"):
             result = evaluate(index, rows, chunks, mode)
             results[(name, mode)] = result
             lines.append(
@@ -131,20 +136,22 @@ def main() -> None:
         "",
         "## Reading",
         "",
-        "- Questions are templated from facts in the corpus, so they are easier than real user",
-        "  questions. Treat the numbers as a fixed comparison between configurations, not as a",
-        "  production accuracy claim.",
-        "- Half the questions name the document id, which only a lexical index can exploit; the",
-        "  split shows that effect rather than hiding it in one average.",
-        "- `routed` sends identifiers to BM25 and everything else to hybrid. When the question",
-        "  names a document id, retrieval is filtered to that document (ADR 006).",
+        "- Golden set v2 (150 questions): 120 answerable (60 named-doc, 60 unnamed that name a",
+        "  unique product instead of the id; six fact families) and 30 out-of-scope questions.",
+        "  Each document has one unique product name and one fee/limit/income/duration value, so",
+        "  a question has one answer; the set is still templated and easier than real questions.",
+        "- `hybrid` min-max normalises BM25 and dense per query and weights BM25 0.6 / dense 0.4",
+        "  (ADR 008); `routed` sends ids/quoted phrases to BM25 and everything else to hybrid.",
+        "- `routed` filters candidates to the document named by a `POL-xxx` id or an exact",
+        "  product name (ADR 006, ADR 008); `routed-no-filter` is the same router without that",
+        "  metadata filter, shown to isolate how much the filter contributes.",
         "- `reranked` is measured on the first 30 answerable questions with a pool of 10",
         "  because the cross-encoder costs ~0.4 s per pair on CPU; treat its row as directional.",
         f"- `reranked` named={reranked['named']:.3f}, unnamed={reranked['unnamed']:.3f} vs",
         f"  routed named={routed['named']:.3f}, unnamed={routed['unnamed']:.3f} (full set);",
         "  kept off by default when it does not improve both halves.",
-        "- The unnamed half is the fairer test of paraphrase. If dense still loses there, the",
-        "  corpus is too templated for the question to need semantics.",
+        "- The unnamed half tests matching a product phrase without the document id; because",
+        "  product names are unique per document, the metadata filter makes it near-exact.",
     ]
 
     REPORT.parent.mkdir(parents=True, exist_ok=True)

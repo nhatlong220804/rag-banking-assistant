@@ -23,7 +23,7 @@ from src.rag.golden import support_ids  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
-from src.rag.router import doc_id, route  # noqa: E402
+from src.rag.router import doc_id, product_doc_id, route  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
@@ -48,8 +48,11 @@ def evaluate(index: HybridIndex, rows: list[dict], chunks: list, split: str) -> 
     for row in selected:
         gold = support_ids(row, chunks)
         begin = time.perf_counter()
+        target = doc_id(row["question"]) or product_doc_id(
+            row["question"], index.products
+        )
         hits = index.search(
-            row["question"], k=5, mode=route(row["question"]), doc_id=doc_id(row["question"])
+            row["question"], k=5, mode=route(row["question"]), doc_id=target
         )
         latencies.append(time.perf_counter() - begin)
         ids = [hit.chunk.chunk_id for hit in hits]
@@ -101,9 +104,10 @@ def main() -> None:
         "",
         "## Reading",
         "",
-        "- Unanswerable rows (8 dev, 2 held-out) are not scored for retrieval recall.",
+        "- Unanswerable rows (27 dev, 3 held-out) are not scored for retrieval recall.",
+        "- Retrieval applies the document/product metadata filter from ADR 006/008.",
         "- The answer-side split is in `reports/m2-answer.md`; grounded evaluation was measured",
-        "  before the split field was added, so it reports overall only.",
+        "  before the v2 corpus and golden set, so its report is legacy until an LLM re-runs it.",
     ]
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(lines), encoding="utf-8")

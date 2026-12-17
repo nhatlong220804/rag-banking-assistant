@@ -27,7 +27,7 @@ docker-build:
 	docker build -t rag-banking-assistant .
 
 eval-ci:
-	$(PY) scripts/eval_ci.py --limit 30 --min-recall 0.73
+	$(PY) scripts/eval_ci.py --limit 30 --min-recall 0.95
 
 clean:
 	rm -rf .pytest_cache .ruff_cache htmlcov .coverage

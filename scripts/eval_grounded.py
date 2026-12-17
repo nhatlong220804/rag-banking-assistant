@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 from src.rag.answer import ExtractiveAnswerer  # noqa: E402
 from src.rag.chunk import chunk_pages  # noqa: E402
 from src.rag.generate import GroundedAnswerer  # noqa: E402
+from src.rag.golden import support_ids  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.llm import from_env  # noqa: E402
 from src.rag.metrics import citation_precision  # noqa: E402
@@ -83,15 +84,7 @@ def main() -> None:
     for row in rows:
         if not row["gold"]:
             continue
-        hint = row.get("answer_hint", "")
-        supported.append(
-            {
-                chunk.chunk_id
-                for chunk in chunks
-                if hint and hint in chunk.text
-                and (row.get("subset") != "named-doc" or chunk.doc_id == row.get("doc_id"))
-            }
-        )
+        supported.append(set(support_ids(row, chunks)))
 
     started = time.perf_counter()
     answerable = [row for row in rows if row["gold"]]

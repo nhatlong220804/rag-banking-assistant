@@ -32,7 +32,7 @@ function Invoke-Task {
     "lint"   { & $py -m ruff check src tests scripts }
     "test"   { & $py -m pytest }
     "serve"  { & $py -m uvicorn src.api.main:app --reload --port 8000 }
-    "eval-ci" { & $py scripts/eval_ci.py --limit 30 --min-recall 0.73 }
+    "eval-ci" { & $py scripts/eval_ci.py --limit 30 --min-recall 0.95 }
     "clean"  { Remove-Item -Recurse -Force .pytest_cache, .ruff_cache, htmlcov, .coverage -ErrorAction SilentlyContinue }
   }
 }
