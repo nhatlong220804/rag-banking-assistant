@@ -7,7 +7,7 @@ import pytest
 
 from src.rag.chunk import Chunk
 from src.rag.metrics import citation_precision, mrr, recall_at_k
-from src.rag.retrieve import HybridIndex, tokenize
+from src.rag.retrieve import HybridIndex, _minmax, tokenize
 
 
 class StubEmbedder:
@@ -73,6 +73,18 @@ def test_search_filters_to_the_named_document():
 
 def test_unknown_document_filter_returns_no_hits():
     assert HybridIndex(make_chunks()).search("hạn mức", mode="bm25", doc_id="nope") == []
+
+
+def test_minmax_scales_scores_to_the_unit_range():
+    scores = np.array([2.0, 4.0, 6.0], dtype=np.float32)
+
+    assert np.allclose(_minmax(scores), [0.0, 0.5, 1.0])
+
+
+def test_minmax_handles_constant_scores():
+    scores = np.array([3.0, 3.0], dtype=np.float32)
+
+    assert np.allclose(_minmax(scores), [0.0, 0.0])
 
 
 def test_empty_index_returns_no_hits():

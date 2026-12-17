@@ -1,4 +1,8 @@
-"""Hybrid retrieval: BM25 for exact terms, dense for paraphrase, RRF to combine."""
+"""Hybrid retrieval: BM25 for exact terms, dense for paraphrase.
+
+Fusion min-max normalises both signals per query and weights BM25 0.6 / dense 0.4; measured
+on the 150-question golden set in reports/m1-retrieval.md (ADR 007).
+"""
 
 from __future__ import annotations
 
@@ -31,6 +35,11 @@ class Hit:
 class HybridIndex:
     def __init__(self, chunks: list[Chunk], embedder: Embedder | None = None) -> None:
         self.chunks = chunks
+        self.products = {
+            chunk.doc_id: chunk.product
+            for chunk in chunks
+            if getattr(chunk, "product", "")
+        }
         self.tokens = [tokenize(chunk.text) for chunk in chunks]
         self.bm25 = BM25Okapi(self.tokens) if chunks else None
         self.embedder = embedder
@@ -63,13 +72,17 @@ class HybridIndex:
             raise ValueError("mode must be bm25, dense or hybrid")
 
         scores = np.zeros(len(self.chunks), dtype=np.float32)
-        if mode in {"bm25", "hybrid"}:
-            bm25 = self.bm25_scores(query)
-            scores += _rrf(self._ranks(bm25)) if mode == "hybrid" else bm25
-        if mode in {"dense", "hybrid"}:
+        if mode == "hybrid":
+            bm25 = _minmax(self.bm25_scores(query))
+            dense = self.dense_scores(query)
+            dense = _minmax(dense) if dense.size else np.zeros_like(bm25)
+            scores = BM25_WEIGHT * bm25 + DENSE_WEIGHT * dense
+        elif mode == "bm25":
+            scores = self.bm25_scores(query)
+        else:
             dense = self.dense_scores(query)
             if dense.size:
-                scores += _rrf(self._ranks(dense)) if mode == "hybrid" else dense
+                scores = dense.astype(np.float32)
 
         if doc_id is not None:
             allowed = np.array([chunk.doc_id == doc_id for chunk in self.chunks], dtype=bool)
@@ -93,5 +106,20 @@ class HybridIndex:
         return 1.0 / (rrf_k + ranks + 1)
 
 
+BM25_WEIGHT = 0.6
+DENSE_WEIGHT = 0.4
+
+
 def _rrf(contributions: np.ndarray) -> np.ndarray:
     return contributions.astype(np.float32)
+
+
+def _minmax(scores: np.ndarray) -> np.ndarray:
+    """Scale one query's scores to [0, 1]; constant arrays become zeros."""
+    if scores.size == 0:
+        return scores.astype(np.float32)
+    low = float(scores.min())
+    high = float(scores.max())
+    if high - low < 1e-9:
+        return np.zeros_like(scores, dtype=np.float32)
+    return ((scores - low) / (high - low)).astype(np.float32)
