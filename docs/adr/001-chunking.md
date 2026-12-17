@@ -14,36 +14,42 @@ a page, so a chunk must stay inside one page and ideally one section. Three conf
 were measured on the 130-question golden set (`reports/m1-retrieval.md`), with routed
 retrieval (identifier queries to BM25, others to hybrid):
 
-| Config | Chunks | Recall@5 named (n=53) | Recall@5 unnamed (n=67) | MRR (all) |
+| Config | Chunks | Recall@5 named (n=58) | Recall@5 unnamed (n=62) | MRR (all) |
 |---|---|---|---|---|
-| fixed-600/80 | 303 | 0.4717 | 0.9254 | 0.3967 |
-| heading-600/80 | 330 | 0.5660 | 0.9104 | 0.4261 |
-| heading-300/40 | 522 | 0.0566 | 0.8507 | 0.3382 |
+| fixed-600/80 | 302 | 0.8103 | 0.8065 | 0.6281 |
+| heading-600/80 | 328 | 0.6379 | 0.8065 | 0.4850 |
+| heading-300/40 | 509 | 0.4483 | 0.7097 | 0.3732 |
+
+These numbers were measured after the corpus was rebuilt with a Unicode font (the earlier
+Helvetica PDFs had Vietnamese diacritics replaced by `?`, which changed BM25 tokenization)
+and with chunking-agnostic support-id grading (`src/rag/golden.py`).
 
 ## Options
 
 | Option | Pros | Cons | Why not chosen |
 |---|---|---|---|
-| Fixed 600/80 | Simplest, fewer chunks | Cuts through sections; named recall 0.472 | Lower recall and no section metadata |
-| Heading-aware 600/80 | Keeps section label; best named recall and MRR | 27 more chunks; still splits long sections | **Chosen** |
-| Heading-aware 300/40 | Smaller context per chunk | Named recall collapses to 0.057; almost doubles chunks | Too small for identifier queries |
+| Fixed 600/80 | Best routed recall (0.810 / 0.806) and MRR (0.628); fewest chunks | Cuts through sections; no section label | **Chosen** |
+| Heading-aware 600/80 | Keeps section label | Named recall 0.638, unnamed 0.806, MRR 0.485 | Lower named recall and MRR |
+| Heading-aware 300/40 | Smaller context per chunk | Named recall 0.448; 509 chunks | Too small for identifier queries |
 | Semantic breakpoints | Could align to topic shifts | Not implemented; needs extra embedding pass | Deferred; no measurement to justify it |
 
 ## Decision
 
-Use heading-aware chunking with size 600 characters and overlap 80. It gives the best routed
-recall (0.566 named / 0.910 unnamed) and the best MRR (0.426) among the measured configurations,
-and it carries the section heading into retrieval and prompts.
+Use fixed-size chunking with size 600 characters and overlap 80. On the clean-text golden set
+it gives the best routed recall (0.810 named / 0.806 unnamed) and the best MRR (0.628) of the
+three measured configurations. Heading-aware chunking was the choice on the earlier corrupted
+corpus; it was not kept after re-measurement.
 
 ## Consequences
 
-- Positive: page-level citation works through `chunk_id = {doc_id}:p{page}:c{idx}`; section
-  text is available to the answerer.
-- Negative (accepted trade-off): a long section can still be split mid-sentence by the 600-char
-  window; markdown tables are kept as text, not parsed into cells.
+- Positive: page-level citation works through `chunk_id = {doc_id}:p{page}:c{idx}`; fewer
+  chunks (302) and simpler chunk boundaries.
+- Negative (accepted trade-off): chunks carry no section label, and a long section can be cut
+  mid-sentence by the 600-char window; markdown tables stay as text, not parsed into cells.
 - What becomes harder later: changing chunk size invalidates every chunk id in the golden set.
 
 ## Revisit trigger
 
-Reopen if unnamed recall@5 falls below 0.85 on real user questions, or if a corpus with
-scanned PDFs / large tables shows table answers failing after retrieval succeeds.
+Reopen if unnamed recall@5 falls below 0.85 on real user questions, if a corpus with scanned
+PDFs / large tables shows table answers failing after retrieval succeeds, or if section
+metadata becomes required for prompts and citations.

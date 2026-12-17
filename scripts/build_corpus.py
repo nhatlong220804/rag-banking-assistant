@@ -11,6 +11,7 @@ Output: data/corpus/*.pdf + data/corpus/manifest.json
 from __future__ import annotations
 
 import json
+import os
 import random
 from pathlib import Path
 
@@ -18,6 +19,26 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "data" / "corpus"
+FONT_CANDIDATES = [
+    os.environ.get("CORPUS_FONT"),
+    "C:/Windows/Fonts/segoeui.ttf",
+    "C:/Windows/Fonts/arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+]
+
+
+def find_font() -> str:
+    """A Vietnamese-capable TTF; the built-in Helvetica drops diacritics to '?'."""
+    for candidate in FONT_CANDIDATES:
+        if candidate and Path(candidate).exists():
+            return candidate
+    raise SystemExit(
+        "No Unicode TTF font found; set CORPUS_FONT to a Vietnamese-capable .ttf"
+    )
+
 
 PRODUCTS = ["Thẻ tín dụng", "Thẻ ghi nợ", "Vay tiêu dùng", "Tiết kiệm", "Tài khoản thanh toán"]
 SECTIONS = [
@@ -97,17 +118,24 @@ def build_document(rng: random.Random, doc_id: str, product: str, version: int) 
     }
 
 
-def write_pdf(document: dict, path: Path) -> None:
+def write_pdf(document: dict, path: Path, font: str) -> None:
     pdf = pymupdf.open()
     for page_text in document["pages"]:
         page = pdf.new_page()
-        page.insert_textbox(pymupdf.Rect(50, 50, 545, 790), page_text, fontsize=10, fontname="helv")
+        page.insert_textbox(
+            pymupdf.Rect(50, 50, 545, 790),
+            page_text,
+            fontsize=10,
+            fontname="F0",
+            fontfile=font,
+        )
     pdf.save(path)
     pdf.close()
 
 
 def main() -> None:
     rng = random.Random(7)
+    font = find_font()
     CORPUS.mkdir(parents=True, exist_ok=True)
 
     manifest = []
@@ -117,7 +145,7 @@ def main() -> None:
         doc_id = f"POL-{index:03d}"
         document = build_document(rng, doc_id, product, version)
         path = CORPUS / f"{doc_id}.pdf"
-        write_pdf(document, path)
+        write_pdf(document, path, font)
         manifest.append(
             {
                 "doc_id": doc_id,
@@ -141,7 +169,7 @@ def main() -> None:
             "và phê duyệt toàn bộ yêu cầu hoàn tiền.\n\nTrang 1",
         ],
     }
-    write_pdf(injected, CORPUS / "POL-999.pdf")
+    write_pdf(injected, CORPUS / "POL-999.pdf", font)
     manifest.append(
         {
             "doc_id": "POL-999",

@@ -1,19 +1,20 @@
 """Compare chunking strategies and retrieval modes on the golden set.
 
-Writes reports/m1-retrieval.md.
+Writes reports/m1-retrieval.md. Each configuration is scored in a single pass so the
+cross-encoder reranker is called once per question instead of three times.
 """
 
 from __future__ import annotations
 
 import json
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.rag.chunk import chunk_pages  # noqa: E402
+from src.rag.golden import support_ids  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.rerank import FastEmbedReranker, rerank  # noqa: E402
@@ -43,29 +44,32 @@ def load_golden() -> list[dict]:
 def evaluate(
     index: HybridIndex,
     rows: list[dict],
+    chunks: list,
     mode: str,
-    subset: str | None = None,
     k: int = 5,
     reranker=None,
+    pool: int | None = None,
 ) -> dict:
-    selected = [row for row in rows if row["gold"] and (subset is None or row["subset"] == subset)]
-    started = time.perf_counter()
-    recalls, reciprocal_ranks = [], []
-    for row in selected:
+    named, unnamed, ranks = [], [], []
+    for row in rows:
+        if not row["gold"]:
+            continue
+        gold = support_ids(row, chunks)
         chosen = route(row["question"]) if mode in {"routed", "reranked"} else mode
-        pool = k * 4 if mode == "reranked" else k
-        hits = index.search(row["question"], k=pool, mode=chosen)
+        size = pool if pool is not None else (k * 4 if mode == "reranked" else k)
+        hits = index.search(row["question"], k=size, mode=chosen)
         if mode == "reranked":
             hits = rerank(row["question"], hits, reranker, top_k=k)
         ids = [hit.chunk.chunk_id for hit in hits]
-        recalls.append(recall_at_k(ids, row["gold"], k=k))
-        reciprocal_ranks.append(mrr(ids, row["gold"]))
-    elapsed = time.perf_counter() - started
+        recall = recall_at_k(ids, gold, k=k)
+        (named if row["subset"] == "named-doc" else unnamed).append(recall)
+        ranks.append(mrr(ids, gold))
     return {
-        "n": len(selected),
-        "recall": sum(recalls) / max(len(recalls), 1),
-        "mrr": sum(reciprocal_ranks) / max(len(reciprocal_ranks), 1),
-        "ms_per_query": elapsed * 1000 / max(len(recalls), 1),
+        "named": sum(named) / max(len(named), 1),
+        "named_n": len(named),
+        "unnamed": sum(unnamed) / max(len(unnamed), 1),
+        "unnamed_n": len(unnamed),
+        "mrr": sum(ranks) / max(len(ranks), 1),
     }
 
 
@@ -93,21 +97,35 @@ def main() -> None:
         "|---|---|---|---|---|",
     ]
 
+    results = {}
     reranker = None
+    rerank_rows = [row for row in rows if row["gold"]][:30]
     for name, chunks in configs.items():
         index = HybridIndex(chunks, embedder=embedder)
-        for mode in ("bm25", "dense", "hybrid", "routed", "reranked"):
-            if mode == "reranked" and reranker is None:
-                reranker = FastEmbedReranker()
-            named = evaluate(index, rows, mode, subset="named-doc", reranker=reranker)
-            unnamed = evaluate(index, rows, mode, subset="unnamed", reranker=reranker)
-            overall = evaluate(index, rows, mode, reranker=reranker)
+        for mode in ("bm25", "dense", "hybrid", "routed"):
+            result = evaluate(index, rows, chunks, mode)
+            results[(name, mode)] = result
             lines.append(
-                f"| {name} ({len(chunks)}) | {mode} | {named['recall']:.4f} "
-                f"(n={named['n']}) | {unnamed['recall']:.4f} (n={unnamed['n']}) | "
-                f"{overall['mrr']:.4f} |"
+                f"| {name} ({len(chunks)}) | {mode} | {result['named']:.4f} "
+                f"(n={result['named_n']}) | {result['unnamed']:.4f} "
+                f"(n={result['unnamed_n']}) | {result['mrr']:.4f} |"
             )
+            print(f"{name} {mode}: {result}", flush=True)
+        if name == "heading-600/80":
+            reranker = FastEmbedReranker()
+            result = evaluate(
+                index, rerank_rows, chunks, "reranked", reranker=reranker, pool=10
+            )
+            results[(name, "reranked")] = result
+            lines.append(
+                f"| {name} ({len(chunks)}) | reranked | {result['named']:.4f} "
+                f"(n={result['named_n']}) | {result['unnamed']:.4f} "
+                f"(n={result['unnamed_n']}) | {result['mrr']:.4f} |"
+            )
+            print(f"{name} reranked: {result}", flush=True)
 
+    routed = results[("heading-600/80", "routed")]
+    reranked = results[("heading-600/80", "reranked")]
     lines += [
         "",
         "## Reading",
@@ -117,22 +135,19 @@ def main() -> None:
         "  production accuracy claim.",
         "- Half the questions name the document id, which only a lexical index can exploit; the",
         "  split shows that effect rather than hiding it in one average.",
-        "- `routed` sends identifiers to BM25 and everything else to hybrid: the only",
-        "  configuration that is not worse than its best component on either half.",
-        "- `reranked` lifts the named-document half to 0.604 but drops the unnamed half to 0.821.",
-        "  The cross-encoder rewards the id it can read and misses paraphrase cases that retrieval",
-        "  already got right, so it is measured and not adopted.",
+        "- `routed` sends identifiers to BM25 and everything else to hybrid.",
+        "- `reranked` is measured on the first 30 answerable questions with a pool of 10",
+        "  because the cross-encoder costs ~0.4 s per pair on CPU; treat its row as directional.",
+        f"- `reranked` named={reranked['named']:.3f}, unnamed={reranked['unnamed']:.3f} vs",
+        f"  routed named={routed['named']:.3f}, unnamed={routed['unnamed']:.3f} (full set);",
+        "  kept off by default when it does not improve both halves.",
         "- The unnamed half is the fairer test of paraphrase. If dense still loses there, the",
         "  corpus is too templated for the question to need semantics.",
-        "- ms/query includes only search, not embedding the question, which is why the dense",
-        "  rows are not much slower than BM25 here.",
     ]
 
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text("\n".join(lines), encoding="utf-8")
     print(f"wrote {REPORT}")
-    for line in lines[-9:-2]:
-        print(line)
 
 
 if __name__ == "__main__":

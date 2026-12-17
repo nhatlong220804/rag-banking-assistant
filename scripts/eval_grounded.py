@@ -72,7 +72,7 @@ def main() -> None:
     rows = rows[: args.limit]
 
     pages = read_corpus(CORPUS)
-    chunks = chunk_pages(pages, strategy="heading", size=600, overlap=80)
+    chunks = chunk_pages(pages, strategy="fixed", size=600, overlap=80)
     chunk_by_id = {chunk.chunk_id: chunk for chunk in chunks}
     index = HybridIndex(chunks, embedder=FastEmbedder())
 

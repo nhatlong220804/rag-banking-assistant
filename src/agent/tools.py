@@ -22,7 +22,7 @@ class Tools:
         self,
         index: HybridIndex,
         db_path: str | Path,
-        min_overlap: float = 0.2,
+        min_overlap: float = 0.3,
         llm=None,
         cache: QueryCache | None = None,
     ) -> None:

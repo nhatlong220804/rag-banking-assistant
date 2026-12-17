@@ -20,7 +20,9 @@ jobs:
         run: ruff check src tests scripts
       - name: Test
         run: pytest --cov=src --cov-report=term-missing
+      - name: Install a Unicode font for the corpus
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
       - name: Build synthetic corpus
         run: python scripts/build_corpus.py && python scripts/build_sqlite.py
       - name: Retrieval regression gate
-        run: python scripts/eval_ci.py --limit 30 --min-recall 0.70
+        run: python scripts/eval_ci.py --limit 30 --min-recall 0.73

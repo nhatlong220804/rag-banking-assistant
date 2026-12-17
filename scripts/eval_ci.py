@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.rag.chunk import chunk_pages  # noqa: E402
+from src.rag.golden import support_ids  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import recall_at_k  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
@@ -27,7 +28,7 @@ CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
 REPORT = ROOT / "reports" / "ci_eval.md"
 MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-DEFAULT_MIN_RECALL = 0.70
+DEFAULT_MIN_RECALL = 0.73
 
 
 class FastEmbedder:
@@ -52,14 +53,14 @@ def main() -> int:
     ][: args.limit]
 
     pages = read_corpus(CORPUS)
-    chunks = chunk_pages(pages, strategy="heading", size=600, overlap=80)
+    chunks = chunk_pages(pages, strategy="fixed", size=600, overlap=80)
     index = HybridIndex(chunks, embedder=FastEmbedder())
 
     hits = 0
     for row in answerable:
         found = index.search(row["question"], k=5, mode=route(row["question"]))
         ids = [hit.chunk.chunk_id for hit in found]
-        hits += int(recall_at_k(ids, row["gold"], k=5))
+        hits += int(recall_at_k(ids, support_ids(row, chunks), k=5))
 
     recall = hits / max(len(answerable), 1)
     passed = recall >= args.min_recall

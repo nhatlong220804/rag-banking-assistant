@@ -15,20 +15,21 @@ M2 asked for multi-query and HyDE with measured delta. Both were implemented in
 
 | Method | Recall@5 | MRR | ms/query | LLM calls | Tokens in/out |
 |---|---|---|---|---|---|
-| baseline (routed) | 0.6500 | 0.2742 | 32.7 | 0 | 0/0 |
-| multi-query (3 variants + RRF) | 0.7500 | 0.4425 | 3130.2 | 20 | 1787/1162 |
-| HyDE (hypothetical answer + RRF) | 0.6000 | 0.4333 | 3027.7 | 20 | 1527/686 |
+| baseline (routed) | 0.9500 | 0.7558 | 3.6 | 0 | 0/0 |
+| multi-query (3 variants + RRF) | 0.9500 | 0.7517 | 2819.9 | 20 | 1712/1119 |
+| HyDE (hypothetical answer + RRF) | 0.9500 | 0.6808 | 2693.9 | 20 | 1452/929 |
 
-Multi-query gains +0.10 recall and +0.17 MRR, but adds about 3.1 seconds per question and one
-LLM call. HyDE improves ranking (MRR +0.16) while lowering recall@5 on this small set.
+On the 20-question subset baseline recall is already 0.95, so neither rewriter gains recall;
+multi-query leaves MRR flat (0.756 -> 0.752) and HyDE drops it (0.681), at ~2.8 seconds and
+one LLM call per question.
 
 ## Options
 
 | Option | Pros | Cons | Why not chosen |
 |---|---|---|---|
-| No rewriting (default) | 33 ms/query, no extra model call | Recall 0.65 on the 20-question subset | **Chosen default** (latency budget) |
-| Multi-query (3 variants) | Best recall 0.75 and MRR 0.44 | ~3.1 s/query breaks the 3 s p95 target; needs an LLM | Implemented, opt-in only |
-| HyDE | MRR 0.43 | Recall drops to 0.60; ~3.0 s/query | Implemented, opt-in only |
+| No rewriting (default) | 3.6 ms/query, no extra model call | Recall 0.95 on the 20-question subset | **Chosen default** (latency budget) |
+| Multi-query (3 variants) | Recall unchanged at 0.95, MRR flat 0.752 | ~2.8 s/query breaks the 3 s p95 target; needs an LLM | Implemented, opt-in only |
+| HyDE | Recall unchanged at 0.95 | MRR drops to 0.681; ~2.7 s/query | Implemented, opt-in only |
 
 ## Decision
 
@@ -40,8 +41,8 @@ query's hits.
 ## Consequences
 
 - Positive: measured delta exists; callers can trade latency for recall explicitly.
-- Negative (accepted trade-off): the latency target and the recall lift are in conflict on
-  this corpus; multi-query is 120x slower per query.
+- Negative (accepted trade-off): ~2.8 s/query is ~780x slower than baseline and buys no
+  recall on this set.
 - What becomes harder later: adding rewrites to `/chat` would require raising the p95 budget
   or running rewriting asynchronously.
 

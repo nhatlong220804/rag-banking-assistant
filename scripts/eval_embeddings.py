@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.rag.chunk import chunk_pages  # noqa: E402
+from src.rag.golden import support_ids  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
@@ -53,15 +54,16 @@ def model_sizes() -> dict[str, float]:
     }
 
 
-def evaluate(index: HybridIndex, rows: list[dict]) -> dict:
+def evaluate(index: HybridIndex, rows: list[dict], chunks: list) -> dict:
     named_scores, unnamed_scores, ranks, latencies = [], [], [], []
     for row in rows:
+        gold = support_ids(row, chunks)
         begin = time.perf_counter()
         hits = index.search(row["question"], k=5, mode=route(row["question"]))
         latencies.append(time.perf_counter() - begin)
         ids = [hit.chunk.chunk_id for hit in hits]
-        recall = recall_at_k(ids, row["gold"], k=5)
-        ranks.append(mrr(ids, row["gold"]))
+        recall = recall_at_k(ids, gold, k=5)
+        ranks.append(mrr(ids, gold))
         if row["subset"] == "named-doc":
             named_scores.append(recall)
         else:
@@ -87,7 +89,7 @@ def main() -> None:
     rows = [json.loads(line) for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line]
     rows = [row for row in rows if row["gold"]][: args.limit]
     pages = read_corpus(CORPUS)
-    chunks = chunk_pages(pages, strategy="heading", size=600, overlap=80)
+    chunks = chunk_pages(pages, strategy="fixed", size=600, overlap=80)
     sizes = model_sizes()
 
     results = []
@@ -97,7 +99,7 @@ def main() -> None:
         index = HybridIndex(chunks, embedder=embedder)
         build_s = time.perf_counter() - started
         dim = len(next(iter(embedder.embed(["x"]))))
-        result = evaluate(index, rows)
+        result = evaluate(index, rows, chunks)
         result.update(
             {
                 "model": model_name,
@@ -119,7 +121,7 @@ def main() -> None:
         "",
         f"- Questions: {len(rows)} answerable from the golden set",
         "- Retrieval: routed (BM25 for ids/quoted phrases, hybrid RRF otherwise), top 5",
-        "- Chunking: heading-600/80 (330 chunks)",
+        "- Chunking: fixed-600/80 (302 chunks)",
         "- All models run locally via fastembed, so API cost is $0 per 1k chunks; disk size is "
         "shown instead.",
         "",

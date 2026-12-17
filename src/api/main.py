@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
         from src.rag.retrieve import HybridIndex
 
         pages = read_corpus(CORPUS)
-        chunks = chunk_pages(pages, strategy="heading", size=600, overlap=80)
+        chunks = chunk_pages(pages, strategy="fixed", size=600, overlap=80)
         embedder = TextEmbedding(model_name=MODEL)
         state["index"] = HybridIndex(chunks, embedder=embedder)
         state["chunks"] = len(chunks)

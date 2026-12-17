@@ -39,7 +39,7 @@ class Answer:
 
 
 class ExtractiveAnswerer:
-    def __init__(self, index: HybridIndex, min_overlap: float = 0.2, k: int = 5) -> None:
+    def __init__(self, index: HybridIndex, min_overlap: float = 0.3, k: int = 5) -> None:
         self.index = index
         self.min_overlap = min_overlap
         self.k = k

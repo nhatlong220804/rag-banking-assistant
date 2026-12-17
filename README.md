@@ -16,7 +16,7 @@ Staff need fast, verifiable answers about banking policies: every answer must ci
 **Measured results:** [reports/](reports/)
 
 The design doc has a **Spec vs reality** section listing where the plan diverged from what
-was built (no Qdrant, one embedding model, no held-out split, self-graded judge).
+was built (no Qdrant, post-hoc held-out split, self-graded judge, Unicode corpus fix).
 Also: [eval rubric](docs/eval_rubric.md) · [runbook](docs/runbook.md)
 
 ## Quickstart
@@ -69,17 +69,20 @@ scripts/         # corpus builder, eval runners, trace summary
 
 | Metric | Target | Measured |
 |---|---|---|
-| Recall@5, questions naming a document | >= 0.85 | 0.566 (routed) vs 0.208 (hybrid) |
-| Recall@5, questions without a document id | >= 0.85 | 0.910 |
+| Recall@5, questions naming a document | >= 0.85 | 0.810 (routed) vs 0.448 (hybrid) |
+| Recall@5, questions without a document id | >= 0.85 | 0.806 |
 | Citation precision, top-1 | >= 0.90 | 0.525 |
-| Refusal on out-of-scope questions | >= 0.80 | 0.70 |
+| Refusal on out-of-scope questions | >= 0.80 | 0.60 |
 | Judge-human kappa | >= 0.60 | not measured (no LLM key) |
 
-The citation target is missed. The answerer cites the top-ranked chunk, and the gold
-evidence often sits at rank 2-5 even when recall@5 is high, which caps top-1 precision.
-A post-hoc 80/20 split reports retrieval recall@5 0.740 dev vs 0.833 held-out
-([reports/heldout_split.md](reports/heldout_split.md)); tuning used the full set, so the
-held-out side is a sanity check, not an untouched holdout.
+The recall, citation and refusal targets are missed (MRR is 0.628 vs a 0.75 target). The
+answerer cites the top-ranked chunk, and the gold evidence often sits at rank 2-5 even when
+recall@5 is high, which caps top-1 precision. A post-hoc 80/20 split reports retrieval recall@5
+0.792 dev vs 0.875 held-out ([reports/heldout_split.md](reports/heldout_split.md)); tuning
+used the full set, so the held-out side is a sanity check, not an untouched holdout.
+
+The corpus PDFs are generated with a Unicode TTF font (Segoe UI / DejaVu) so Vietnamese
+diacritics survive text extraction; the golden set has 48 amount and 72 day questions.
 
 ## Answer modes
 
@@ -91,19 +94,19 @@ held-out side is a sanity check, not an untouched holdout.
 ### Grounded, measured on a local model
 
 `python scripts/eval_grounded.py --limit 130 --judge`, run against
-`qwen2.5:7b-instruct` on a local RTX 4070 via Ollama. 560s total, 4.3s per question.
+`qwen2.5:7b-instruct` on a local RTX 4070 via Ollama. 642s total, 4.9s per question.
 
 | Metric | Value |
 |---|---|
-| Answered with a valid citation | 86 / 120 |
-| Citation precision (support-checked) | 0.692 |
+| Answered with a valid citation | 81 / 120 |
+| Citation precision (support-checked) | 0.599 |
 | Refusal on unanswerable, grounded | 10 / 10 |
-| Refusal on unanswerable, extractive | 7 / 10 |
-| Judge faithfulness (self-graded, n=86) | 2.93 / 5 |
+| Refusal on unanswerable, extractive | 6 / 10 |
+| Judge faithfulness (self-graded, n=81) | 3.32 / 5 |
 
-The judge is the same model that wrote the answers, so 2.93 is a self-grade, not an
-independent measure. A 7B model hallucinates on 14 of 120 questions and the citation
-check rejects those answers rather than shipping them; the score is a floor for this
+The judge is the same model that wrote the answers, so 3.32 is a self-grade, not an
+independent measure. A 7B model fails the citation check or refuses on 39 of 120 questions
+and the guard rejects those answers rather than shipping them; the score is a floor for this
 pipeline, not a claim about a stronger model.
 
 ## Plan

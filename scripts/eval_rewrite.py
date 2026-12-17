@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.rag.chunk import chunk_pages  # noqa: E402
+from src.rag.golden import support_ids  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.llm import estimate_cost, from_env  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
@@ -64,11 +65,12 @@ class CountingLLM:
         return getattr(self.inner, name)
 
 
-def score_run(index, rows, llm=None, mode=None) -> dict:
+def score_run(index, rows, chunks, llm=None, mode=None) -> dict:
     recalls, reciprocal_ranks, latencies = [], [], []
     tokens_in = tokens_out = 0
     started = time.perf_counter()
     for row in rows:
+        gold = support_ids(row, chunks)
         begin = time.perf_counter()
         if mode is None:
             hits = index.search(row["question"], k=5, mode=route(row["question"]))
@@ -80,8 +82,8 @@ def score_run(index, rows, llm=None, mode=None) -> dict:
             tokens_out += getattr(llm, "tokens_out", 0) - before_out
         latencies.append(time.perf_counter() - begin)
         ids = [hit.chunk.chunk_id for hit in hits]
-        recalls.append(recall_at_k(ids, row["gold"], k=5))
-        reciprocal_ranks.append(mrr(ids, row["gold"]))
+        recalls.append(recall_at_k(ids, gold, k=5))
+        reciprocal_ranks.append(mrr(ids, gold))
     elapsed = time.perf_counter() - started
     return {
         "recall": sum(recalls) / max(len(recalls), 1),
@@ -112,13 +114,13 @@ def main() -> None:
     rows = [row for row in rows if row["gold"]][: args.limit]
     llm = CountingLLM(llm)
     pages = read_corpus(CORPUS)
-    chunks = chunk_pages(pages, strategy="heading", size=600, overlap=80)
+    chunks = chunk_pages(pages, strategy="fixed", size=600, overlap=80)
     index = HybridIndex(chunks, embedder=FastEmbedder())
 
     modes = ["multi-query", "hyde"] if args.mode == "both" else [args.mode]
-    results = {"baseline": score_run(index, rows)}
+    results = {"baseline": score_run(index, rows, chunks)}
     for mode in modes:
-        results[mode] = score_run(index, rows, llm=llm, mode=mode)
+        results[mode] = score_run(index, rows, chunks, llm=llm, mode=mode)
 
     total_in = sum(result["tokens_in"] for result in results.values())
     total_out = sum(result["tokens_out"] for result in results.values())

@@ -27,7 +27,7 @@ function Invoke-Task {
     "test"   { & $py -m pytest }
     "train"  { & $py -m ingest }
     "serve"  { & $py -m uvicorn src.api.main:app --reload --port 8000 }
-    "eval-ci" { & $py scripts/eval_ci.py --limit 30 --min-recall 0.70 }
+    "eval-ci" { & $py scripts/eval_ci.py --limit 30 --min-recall 0.73 }
     "clean"  { Remove-Item -Recurse -Force .pytest_cache, .ruff_cache, htmlcov, .coverage -ErrorAction SilentlyContinue }
   }
 }

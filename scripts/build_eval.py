@@ -21,7 +21,7 @@ from src.rag.ingest import read_corpus  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
-AMOUNT = re.compile(r"([\d]{1,3}(?:\.\d{3})+)\s*đồng")
+AMOUNT = re.compile(r"([\d]{1,3}(?:[.,]\d{3})+)\s*đồng")
 DAYS = re.compile(r"(\d+)\s*ngày")
 
 UNANSWERABLE = [
