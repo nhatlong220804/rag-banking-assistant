@@ -1,5 +1,11 @@
 # P2 — Production RAG + Agent (Banking Policy Assistant)
 
+> **Status (2026-12-17):** executed through milestone m19. Measured results, decisions, and
+> where the plan diverged from reality are in [README.md](README.md),
+> [docs/case_study.md](docs/case_study.md), and
+> [docs/design/001-ingestion-retrieval.md](docs/design/001-ingestion-retrieval.md#10-spec-vs-reality).
+> The checkboxes below are the original plan and are not kept in sync.
+
 **Repo:** `rag-banking-assistant`
 **Vai trò:** AI/LLM Engineer (solo, production-style)
 **Nối tiếp:** dùng lại `mcp-sql-agent` đã có làm nền, không viết lại từ đầu.

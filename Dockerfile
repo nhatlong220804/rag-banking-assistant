@@ -9,6 +9,8 @@ WORKDIR /app
 COPY pyproject.toml ./
 COPY src ./src
 COPY scripts ./scripts
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir . && pip install --no-cache-dir pymupdf
 
 # The corpus is generated at build time: it is synthetic, so there is nothing to

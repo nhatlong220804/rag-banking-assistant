@@ -35,10 +35,11 @@ class Answer:
     citations: list[str] = field(default_factory=list)
     refused: bool = False
     overlap: float = 0.0
+    scores: list[tuple[str, float]] = field(default_factory=list)
 
 
 class ExtractiveAnswerer:
-    def __init__(self, index: HybridIndex, min_overlap: float = 0.2, k: int = 5) -> None:
+    def __init__(self, index: HybridIndex, min_overlap: float = 0.3, k: int = 5) -> None:
         self.index = index
         self.min_overlap = min_overlap
         self.k = k
@@ -48,6 +49,7 @@ class ExtractiveAnswerer:
         if not hits:
             return Answer(text="Không đủ thông tin trong tài liệu.", refused=True)
 
+        scores = [(hit.chunk.chunk_id, float(hit.score)) for hit in hits]
         best = self._pick(hits, question)
         overlap = self._overlap(question, best.chunk.text)
         if overlap < self.min_overlap:
@@ -55,12 +57,14 @@ class ExtractiveAnswerer:
                 text="Không đủ thông tin trong tài liệu.",
                 refused=True,
                 overlap=overlap,
+                scores=scores,
             )
 
         return Answer(
             text=self._best_sentence(best.chunk.text, question),
             citations=[best.chunk.chunk_id],
             overlap=overlap,
+            scores=scores,
         )
 
     @staticmethod

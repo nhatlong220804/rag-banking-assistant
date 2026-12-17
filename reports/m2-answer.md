@@ -10,14 +10,24 @@ quotes the sentence containing the number the question asks for.
 
 | Min lexical overlap | Share answered | Citation precision | Refusal accuracy |
 |---|---|---|---|
-| 0.1 | 1.000 | 0.525 | 0.400 |
-| 0.2 | 1.000 | 0.525 | 0.700 |
-| 0.3 | 1.000 | 0.525 | 0.700 |
+| 0.1 | 1.000 | 0.525 | 0.000 |
+| 0.2 | 1.000 | 0.525 | 0.200 |
+| 0.3 | 1.000 | 0.525 | 0.600 |
+
+## Held-out split (overlap 0.3)
+
+Post-hoc 80/20 split of the same questions; tuning already used the full set, so this
+is a sanity check rather than an untouched holdout.
+
+| Split | Answerable n | Share answered | Citation precision | Unanswerable n | Refusal accuracy |
+|---|---|---|---|---|---|
+| dev | 96 | 1.000 | 0.521 | 8 | 0.625 |
+| held-out | 24 | 1.000 | 0.542 | 2 | 0.500 |
 
 ## Chosen setting
 
-Overlap 0.2: answers 100.0% of answerable questions with citation
-precision 0.525, and refuses 70.0% of out-of-scope
+Overlap 0.3: answers 100.0% of answerable questions with citation
+precision 0.525, and refuses 60.0% of out-of-scope
 questions. The sweep is shown because picking a threshold on the same set that grades it
 is optimistic; a second corpus would be needed to confirm.
 

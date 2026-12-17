@@ -21,7 +21,7 @@ from src.rag.ingest import read_corpus  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
-AMOUNT = re.compile(r"([\d]{1,3}(?:\.\d{3})+)\s*đồng")
+AMOUNT = re.compile(r"([\d]{1,3}(?:[.,]\d{3})+)\s*đồng")
 DAYS = re.compile(r"(\d+)\s*ngày")
 
 UNANSWERABLE = [
@@ -97,6 +97,12 @@ def main() -> None:
                 "subset": "unanswerable",
             }
         )
+
+    # 20% held-out slice, deterministic by position. A post-hoc split cannot undo the
+    # tuning already done on the full set, so held-out numbers are a sanity check rather
+    # than a clean before-tuning measurement.
+    for index, row in enumerate(rows):
+        row["split"] = "held-out" if index % 5 == 0 else "dev"
 
     GOLDEN.parent.mkdir(parents=True, exist_ok=True)
     with GOLDEN.open("w", encoding="utf-8") as handle:
