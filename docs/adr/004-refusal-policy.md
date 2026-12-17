@@ -16,10 +16,13 @@ a single score threshold does not work. Two paths exist: extractive (no LLM) and
 
 | Setting | Share answered | Citation precision | Refusal accuracy (10 unanswerable) |
 |---|---|---|---|
-| extractive, min_overlap 0.1 | 1.000 | 0.525 | 0.000 |
-| extractive, min_overlap 0.2 | 1.000 | 0.525 | 0.200 |
-| extractive, min_overlap 0.3 | 1.000 | 0.525 | 0.600 |
+| extractive, min_overlap 0.1 | 1.000 | 0.592 | 0.000 |
+| extractive, min_overlap 0.2 | 1.000 | 0.592 | 0.200 |
+| extractive, min_overlap 0.3 | 1.000 | 0.592 | 0.600 |
 | grounded, local 7B model | 81/120 answered | 0.599 | 1.000 (10/10) |
+
+The grounded row was measured before the doc-id filter (ADR 006); the extractive rows
+include it.
 
 ## Options
 

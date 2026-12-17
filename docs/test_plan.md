@@ -9,7 +9,7 @@ builds the synthetic corpus and runs the retrieval regression gate.
 |---|---|---|
 | Chunking | `tests/test_chunking.py` | boundaries, overlap, heading sections, invalid size |
 | Retrieval | `tests/test_retrieval.py` | BM25 exact term, dense path, RRF, empty index, metrics |
-| Routing | `tests/test_router.py` | ids/quotes to BM25, paraphrase to hybrid |
+| Routing | `tests/test_router.py` | ids/quotes to BM25, paraphrase to hybrid, doc-id extraction |
 | Rerank | `tests/test_rerank.py` | ordering by cross-encoder score, top-k, mismatch |
 | Answers | `tests/test_answer.py` | refusal on off-topic, citation, number sentence, empty index |
 | Generation | `tests/test_generate.py` | citation guard, prompt injection as data, context budget, env client |
@@ -34,11 +34,11 @@ builds the synthetic corpus and runs the retrieval regression gate.
   install `fonts-dejavu-core`) so Vietnamese diacritics survive extraction.
 - `scripts/eval_retrieval.py`, `eval_answer.py`, `eval_grounded.py` write measured reports.
 - `scripts/eval_heldout.py` writes `reports/heldout_split.md`: post-hoc 80/20 split, 96 dev /
-  24 held-out answerable (recall@5 0.792 dev / 0.875 held-out).
+  24 held-out answerable (recall@5 0.875 dev / 0.958 held-out, with the doc-id filter).
 - Retrieval grading uses `src/rag/golden.py` `support_ids` (answer hint + doc match) so
   chunking configs are compared on text spans, not on config-specific chunk ids.
-- `scripts/eval_ci.py --limit 30 --min-recall 0.73` is the CI gate on dev-split questions;
-  baseline 0.7667.
+- `scripts/eval_ci.py --limit 30 --min-recall 0.80` is the CI gate on dev-split questions;
+  baseline 0.8333.
 - Golden set checks are in the scripts (answerable vs unanswerable split, support chunks).
 
 ## Load and chaos

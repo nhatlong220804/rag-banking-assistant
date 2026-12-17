@@ -39,22 +39,22 @@ facts, with a deterministic post-hoc 80/20 dev/held-out split.
 
 | Metric | Value | Source |
 |---|---|---|
-| Recall@5 named-doc / unnamed (routed) | 0.810 / 0.806 | reports/m1-retrieval.md |
-| MRR all (routed) | 0.628 | reports/m1-retrieval.md |
-| Citation precision extractive / grounded | 0.525 / 0.599 | reports/m2-answer.md, m3-grounded.md |
+| Recall@5 named-doc / unnamed (routed + doc-id filter) | 0.983 / 0.806 | reports/m1-retrieval.md |
+| MRR all (routed + doc-id filter) | 0.701 | reports/m1-retrieval.md |
+| Citation precision extractive / grounded | 0.592 / 0.599 | reports/m2-answer.md, m3-grounded.md |
 | Refusal accuracy extractive / grounded | 0.600 / 1.000 | reports/m2-answer.md, m3-grounded.md |
 | Faithfulness (judge, self-graded) | 3.32 / 5 | reports/m3-grounded.md |
 | Judge–human kappa | not measured | docs/eval_rubric.md |
 | p95 /chat extractive, 20 / 50 concurrent | 73.9 ms / 106.1 ms | reports/load_test.md |
-| CI gate recall@5 (30 questions) | 0.7667 (floor 0.73) | reports/ci_eval.md |
-| Held-out recall@5 (n=24) | 0.875 (dev 0.792) | reports/heldout_split.md |
+| CI gate recall@5 (30 questions) | 0.8333 (floor 0.80) | reports/ci_eval.md |
+| Held-out recall@5 (n=24) | 0.958 (dev 0.875) | reports/heldout_split.md |
 
 ## Intended use and limits
 
 - Intended for staff lookup on the ingested policy corpus, with citations shown to the user.
 - Not a compliance authority; answers depend on parsed PDF text and retrieval quality. The
-  recall (0.810 named / 0.806 unnamed), MRR, citation-precision and refusal targets in
-  PLAN.md are missed.
+  unnamed recall (0.806), MRR (0.701), citation-precision and refusal targets in PLAN.md are
+  missed; named recall (0.983) now clears its 0.85 target after the doc-id filter.
 - The golden set is templated and easier than real questions; its 80/20 dev/held-out split
   was added post-hoc, so held-out is a sanity check, not an untouched holdout.
 - The faithfulness judge was the same 7B model that wrote the answers, so 3.32/5 is a

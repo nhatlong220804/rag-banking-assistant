@@ -37,17 +37,17 @@ tracing, and an evaluation suite that runs in CI.
 
 | Area | Measured | Target | Report |
 |---|---|---|---|
-| Retrieval, named document (routed, fixed-600/80) | recall@5 **0.810** | 0.85 | [m1-retrieval.md](reports/m1-retrieval.md) |
+| Retrieval, named document (routed, doc-id filter, fixed-600/80) | recall@5 **0.983** | 0.85 | [m1-retrieval.md](reports/m1-retrieval.md) |
 | Retrieval, no document id in question | recall@5 **0.806** | 0.85 | [m1-retrieval.md](reports/m1-retrieval.md) |
-| Retrieval ranking | MRR **0.628** | 0.75 | [m1-retrieval.md](reports/m1-retrieval.md) |
-| Held-out split (post-hoc, n=24) | recall@5 **0.875** (dev 0.792) | 0.85 | [heldout_split.md](reports/heldout_split.md) |
-| Citation precision, extractive | **0.525** | 0.90 | [m2-answer.md](reports/m2-answer.md) |
+| Retrieval ranking | MRR **0.701** | 0.75 | [m1-retrieval.md](reports/m1-retrieval.md) |
+| Held-out split (post-hoc, n=24) | recall@5 **0.958** (dev 0.875) | 0.85 | [heldout_split.md](reports/heldout_split.md) |
+| Citation precision, extractive | **0.592** | 0.90 | [m2-answer.md](reports/m2-answer.md) |
 | Refusal on out-of-scope, extractive | **0.600** | 0.80 | [m2-answer.md](reports/m2-answer.md) |
 | Grounded answers with a valid citation | **81 / 120** | — | [m3-grounded.md](reports/m3-grounded.md) |
 | Grounded citation precision / refusal | **0.599** / **10/10** | 0.90 / 0.80 | [m3-grounded.md](reports/m3-grounded.md) |
 | Faithfulness judge (self-graded, n=81) | **3.32 / 5** | 0.85 norm | [m3-grounded.md](reports/m3-grounded.md) |
 | `/chat` p95, 20 / 50 concurrent | **73.9 ms** / **106.1 ms** | ≤ 3000 ms | [load_test.md](reports/load_test.md) |
-| CI regression gate, 30 questions | **0.7667** vs floor 0.73 | — | [ci_eval.md](reports/ci_eval.md) |
+| CI regression gate, 30 questions | **0.8333** vs floor 0.80 | — | [ci_eval.md](reports/ci_eval.md) |
 
 The retrieval, citation and refusal targets are **not met**. The reasons and the failed
 alternatives are documented rather than hidden: see the [case study](docs/case_study.md) and
@@ -65,7 +65,7 @@ flowchart LR
   Guard --> Router{Route}
   Router -->|doc id / quoted| BM25
   Router -->|paraphrase| Fusion[Hybrid RRF]
-  BM25 --> Fusion
+  BM25 -->|filter to named doc_id| Fusion
   Dense --> Fusion
   BM25 --> Answer{Answer}
   Fusion --> Answer
@@ -124,7 +124,7 @@ python scripts/eval_retrieval.py        # chunking + retrieval ablation
 python scripts/eval_answer.py           # citation + refusal
 python scripts/eval_heldout.py          # dev vs held-out
 python scripts/eval_embeddings.py       # 3 multilingual embedding models
-python scripts/eval_ci.py --limit 30 --min-recall 0.73   # CI gate
+python scripts/eval_ci.py --limit 30 --min-recall 0.80   # CI gate
 python scripts/load_test.py --concurrency 20,50 --requests 60  # needs a running server
 ```
 
@@ -142,7 +142,8 @@ differences are recorded.
   [embedding model](docs/adr/002-embedding-model.md) ·
   [hybrid + rerank](docs/adr/003-hybrid-rerank.md) ·
   [refusal policy](docs/adr/004-refusal-policy.md) ·
-  [query rewriting](docs/adr/005-query-rewrite.md).
+  [query rewriting](docs/adr/005-query-rewrite.md) ·
+  [doc-id filter](docs/adr/006-doc-id-filter.md).
 - [Eval rubric](docs/eval_rubric.md) · [Test plan](docs/test_plan.md) ·
   [Model card](docs/model_card.md) · [Runbook](docs/runbook.md) · [Bug log](docs/bug_log.md).
 - [Case study](docs/case_study.md) — decisions, trade-offs, bugs found, and what is next.
@@ -155,7 +156,7 @@ src/agent/       tools (search_policy, count_facts) and tool router
 src/guardrails/  injection filter, PII redaction, input length, rate limiter
 src/api/         FastAPI /chat, /chat/stream, /health
 eval/            golden set (130 questions, 48 amount / 72 day / 10 unanswerable)
-tests/           94 unit / contract / resilience tests
+tests/           100 unit / contract / resilience tests
 docs/            design doc, ADRs, architecture, rubric, model card, runbook, case study
 reports/         measured ablations and eval results (index in reports/README.md)
 scripts/         corpus builder, eval runners, load test, trace summary
@@ -166,7 +167,9 @@ scripts/         corpus builder, eval runners, load test, trace summary
 - The golden set is templated from corpus facts and easier than real user questions; the
   dev/held-out split was added post-hoc, so held-out is a sanity check, not an untouched holdout.
 - The citation guard checks that a cited chunk contains the answer value, not that the sentence
-  answers the question; top-1 citation caps precision.
+  answers the question; top-1 citation caps precision. The templated question set is also
+  ambiguous within a document (several values share a section), so citation precision stays
+  below target. Grounded and rewrite reports were measured before the doc-id filter (ADR 006).
 - The faithfulness judge was the same 7B model that wrote the answers: 3.32/5 is a self-grade.
   Judge–human kappa is not measured yet; `scripts/kappa.py` and a CSV template are ready.
 - Reranking is measured but off by default (~4 s/query on CPU); multi-query/HyDE showed no

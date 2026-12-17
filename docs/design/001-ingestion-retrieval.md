@@ -41,14 +41,14 @@ so the first thing to fix is the path from PDF text to cited chunks.
 
 | Option | How it works | Why rejected / chosen | Evidence |
 |---|---|---|---|
-| Fixed 600/80 chunks | Cut every 600 chars, 80 overlap | **Chosen**: best routed recall (0.810/0.806) and MRR (0.628), 302 chunks | reports/m1-retrieval.md |
-| Heading-aware 600/80 | Split on headings, then fixed windows | Named 0.638, unnamed 0.806, MRR 0.485 after clean-text rebuild | reports/m1-retrieval.md |
-| Heading-aware 300/40 | Smaller sections, more chunks (509) | Named-doc recall collapses to 0.448 | reports/m1-retrieval.md |
+| Fixed 600/80 chunks | Cut every 600 chars, 80 overlap | **Chosen**: best routed recall (0.983/0.806) and MRR (0.701) with the doc-id filter, 302 chunks | reports/m1-retrieval.md |
+| Heading-aware 600/80 | Split on headings, then fixed windows | Routed: named 0.966, unnamed 0.806, MRR 0.640 after clean-text rebuild | reports/m1-retrieval.md |
+| Heading-aware 300/40 | Smaller sections, more chunks (509) | Routed named-doc recall 0.845, unnamed 0.710 | reports/m1-retrieval.md |
 | Dense only | Multilingual MiniLM embeddings | 0.790 unnamed recall but 0.121 named-doc (weak id matching) | reports/m1-retrieval.md |
-| BM25 only | Lexical retrieval | 0.810 named-doc but 0.710 unnamed | reports/m1-retrieval.md |
+| BM25 only | Lexical retrieval | 0.810 named-doc (no metadata filter) but 0.710 unnamed | reports/m1-retrieval.md |
 | Hybrid RRF | Equal-weight RRF k=60 over both | Best unnamed recall 0.806, weak on ids (0.448) | reports/m1-retrieval.md |
-| Routed | Identifiers/quoted phrases to BM25, else hybrid | **Chosen default**: 0.810 named, 0.806 unnamed, MRR 0.628 | reports/m1-retrieval.md |
-| Hybrid + cross-encoder rerank | Rerank pool 10 then keep 5 (30-question subset) | Subset named 0.800 / unnamed 0.850, MRR 0.658; ~0.4 s/pair on CPU | reports/m1-retrieval.md, ADR 003 |
+| Routed + doc-id filter | Identifiers/quoted phrases to BM25 filtered to named doc, else hybrid | **Chosen default**: 0.983 named, 0.806 unnamed, MRR 0.701 | reports/m1-retrieval.md, ADR 006 |
+| Hybrid + cross-encoder rerank | Rerank pool 10 then keep 5 (30-question subset) | Subset named 1.000 / unnamed 0.850, MRR 0.694; ~0.4 s/pair on CPU | reports/m1-retrieval.md, ADR 003 |
 | Qdrant dense index | External vector DB | Not needed for 302 chunks; replaced by in-memory index | see §10 |
 | Multi-query rewrite | 3 LLM variants + RRF | recall flat 0.95, MRR 0.756->0.752 on 20 questions, ~2.8 s/query | measured, not default | reports/rewrite.md, ADR 005 |
 | HyDE | LLM hypothetical answer + RRF | recall flat 0.95, MRR 0.756->0.681, ~2.7 s/query | measured, not adopted | reports/rewrite.md, ADR 005 |
@@ -62,9 +62,10 @@ so the first thing to fix is the path from PDF text to cited chunks.
 - `src/rag/chunk.py`: fixed and heading-aware chunking into `Chunk` records; fixed 600/80 is
   the selected default, heading keeps section labels for comparison.
 - `src/rag/retrieve.py`: `HybridIndex` holds BM25 (`rank_bm25`) and dense vectors (numpy) and
-  returns `Hit(chunk, score)` for `bm25`, `dense`, or `hybrid` (RRF).
+  returns `Hit(chunk, score)` for `bm25`, `dense`, or `hybrid` (RRF); `search(..., doc_id=...)`
+  restricts candidates to one document before ranking.
 - `src/rag/router.py`: `route(query)` returns `bm25` for document ids / quoted phrases, else
-  `hybrid`.
+  `hybrid`; `doc_id(query)` extracts the named document identifier for the metadata filter.
 - `src/rag/answer.py`: `ExtractiveAnswerer` quotes the sentence with the requested number;
   refusal by lexical overlap.
 - `src/rag/generate.py`: `GroundedAnswerer` prompts an OpenAI-compatible LLM with the top
@@ -169,13 +170,13 @@ and `ExtractiveAnswerer.answer(question) -> Answer(text, citations, refused, ove
 | p95 /chat latency | load test | 20 and 50 concurrent, 60 requests | <= 3000 ms | reports/load_test.md |
 | Recall@5 held-out | routed, top 5 | 24 held-out answerable questions | >= 0.85 | reports/heldout_split.md |
 
-Measured: named recall 0.810 (routed, fixed-600/80), unnamed 0.806, MRR 0.628, citation
-precision 0.525 extractive / 0.599 grounded, refusal 0.60 extractive / 1.00 grounded,
-self-graded faithfulness 3.32/5, p95 73.9 ms at 20 concurrent / 106.1 ms at 50 concurrent
-(0 errors, with the rate limiter raised for the test; default guardrail is 30 req/60s).
-Held-out retrieval recall@5 is 0.875 (n=24) vs 0.792 dev (n=96). The named-half (0.810 <
-0.85), unnamed-half (0.806 < 0.85), MRR, citation-precision and extractive-refusal targets
-are missed (§10).
+Measured: named recall 0.983 (routed + doc-id filter, fixed-600/80), unnamed 0.806, MRR
+0.701, citation precision 0.592 extractive / 0.599 grounded, refusal 0.60 extractive / 1.00
+grounded, self-graded faithfulness 3.32/5, p95 73.9 ms at 20 concurrent / 106.1 ms at 50
+concurrent (0 errors, with the rate limiter raised for the test; default guardrail is
+30 req/60s). Held-out retrieval recall@5 is 0.958 (n=24) vs 0.875 dev (n=96). The unnamed
+half (0.806 < 0.85), MRR (0.701 < 0.75), citation-precision and extractive-refusal targets
+are missed (§10); named recall clears its target after the doc-id filter (ADR 006).
 
 ## 8. Risks
 
@@ -183,7 +184,7 @@ are missed (§10).
 |---|---|---|---|---|
 | Golden set is templated and easier than real questions | high | metrics overstate accuracy | split named/unnamed, state the limit in every report | unnamed recall diverges on real questions |
 | Refusal threshold tuned on the same 10 questions | high | optimistic refusal accuracy | sweep reported in full | new unanswerable set shows lower refusal |
-| Citation precision capped by top-1 citation | high | compliance answer cites a supporting-but-not-best chunk | grounded mode cites model-chosen chunk; top-k citation candidate still open | precision stays ~0.5 after rerank |
+| Citation precision capped by top-1 citation and ambiguous templated questions | high | compliance answer cites a supporting-but-not-best chunk | grounded mode cites model-chosen chunk; top-k citation and disambiguated questions still open | precision stays ~0.5 after rerank |
 | Judge is the same model that answered | high | self-grade is not independent | keep kappa unmeasured until a second judge/human labels | kappa < 0.6 |
 | In-memory index rebuilds at every start | medium | slow cold start for larger corpus | fine at 302 chunks (~6 s to embed); measure before scaling | startup > 60s |
 | LLM errors degrade answers | medium | grounded citations lost until model recovers | extractive fallback keeps the endpoint answering | trace mode=extractive_fallback |
@@ -204,12 +205,13 @@ are missed (§10).
 | Qdrant dense + BM25 service | In-memory `HybridIndex` (BM25Okapi + numpy) rebuilt at startup; no Qdrant container | docker-compose runs only the API | 003 |
 | 3 chunking strategies incl. semantic | Only `fixed` and `heading` implemented | semantic deferred; 3 configs measured | 001 |
 | PDF text is clean Vietnamese | Helvetica in `insert_textbox` replaced `đ`, `ồ`, `ộ`, ... with `?`; golden amount regex found 0 facts | Rebuilt corpus with a Unicode TTF (Segoe UI / DejaVu, installed in Docker and CI), fixed the amount regex, rebuilt golden (48 amount / 72 days) and all reports | 001, 002, 003 |
-| Grid size {256,512,1024} x overlap {0,64,128} | Ran fixed-600/80, heading-600/80, heading-300/40; after the Unicode rebuild fixed-600/80 wins (0.810 named / 0.806 unnamed / MRR 0.628) | switched the default from heading-600/80 to fixed-600/80 | 001 |
+| Grid size {256,512,1024} x overlap {0,64,128} | Ran fixed-600/80, heading-600/80, heading-300/40; after the Unicode rebuild and doc-id filter fixed-600/80 wins (0.983 named / 0.806 unnamed / MRR 0.701) | switched the default from heading-600/80 to fixed-600/80 | 001 |
 | Grading by gold chunk id across chunkings | Gold ids came from heading chunking; comparing them to fixed chunks matched different spans | Added `src/rag/golden.py` `support_ids` (answer_hint + doc match) and re-measured every retrieval eval | — |
-| Embedding benchmark of 3 models | Ran MiniLM-L12-v2 (unnamed 0.806, MRR 0.628, 3.3 ms/q, 5.7 s build), potion-multilingual-128M (0.774, 0.6 ms/q) and mpnet-base-v2 (0.742, 7.9 ms/q, 24 s build) | kept MiniLM; ADR 002 updated with the 3-model table | 002 |
-| Reranker adopted if it improves metrics | Measured on a 30-question subset (pool 10, heading config): named 0.800 / unnamed 0.850 / MRR 0.658; CPU cost ~0.4 s/pair (~4 s/query) | implemented, measured, kept off by default for latency | 003 |
-| Golden set 150 questions, 5 types, 20% held-out | 130 questions (120 answerable: 58 named / 62 unnamed; 48 amount / 72 days; 10 unanswerable); deterministic 80/20 split added post-hoc (96 dev / 24 held-out answerable): retrieval recall@5 0.792 dev vs 0.875 held-out, extractive citation precision 0.521 vs 0.542, refusal 0.625 (n=8) vs 0.500 (n=2) | split is post-hoc and reported as a sanity check; grounded eval remains overall only | — |
-| Refusal from retrieval score threshold | Lexical overlap threshold; sweep 0.1/0.2/0.3 refuses 0.00/0.20/0.60 of unanswerable with citation 0.525 | chose overlap 0.3; refusal policy written around overlap + citation guard | 004 |
+| Metadata filter on `doc_id`, `effective_date`, `doc_type` | Only routing existed; BM25 still ranked all 302 chunks, so named-doc recall was 0.810 and MRR 0.628 | Added `router.doc_id` + `HybridIndex.search(doc_id=...)`; named recall 0.983, MRR 0.701, citation precision 0.525 → 0.592; effective_date/doc_type remain unused | 006 |
+| Embedding benchmark of 3 models | Ran MiniLM-L12-v2 (unnamed 0.806, MRR 0.701, 29.9 ms/q, 19.5 s build), potion-multilingual-128M (0.774, 1.4 ms/q) and mpnet-base-v2 (0.742, 82.9 ms/q, 84.6 s build) | kept MiniLM; ADR 002 updated with the 3-model table | 002 |
+| Reranker adopted if it improves metrics | Measured on a 30-question subset (pool 10, heading config, with doc filter): named 1.000 / unnamed 0.850 / MRR 0.694; CPU cost ~0.4 s/pair (~4 s/query) | implemented, measured, kept off by default for latency | 003 |
+| Golden set 150 questions, 5 types, 20% held-out | 130 questions (120 answerable: 58 named / 62 unnamed; 48 amount / 72 days; 10 unanswerable); deterministic 80/20 split added post-hoc (96 dev / 24 held-out answerable): retrieval recall@5 0.875 dev vs 0.958 held-out, extractive citation precision 0.604 vs 0.542, refusal 0.625 (n=8) vs 0.500 (n=2) | split is post-hoc and reported as a sanity check; grounded eval remains overall only | — |
+| Refusal from retrieval score threshold | Lexical overlap threshold; sweep 0.1/0.2/0.3 refuses 0.00/0.20/0.60 of unanswerable with citation 0.592 | chose overlap 0.3; refusal policy written around overlap + citation guard | 004 |
 | Citation per claim | Extractive cites the top chunk; grounded rejects answers with no in-context citation | citation precision reported for both modes | 004 |
 | Judge calibration with kappa >= 0.6 | No human calibration; judge was the same local 7B model (self-graded 3.32/5, n=81) | reported as a self-grade, not an independent measure | — |
 | LLM timeout falls back, no 500 | First implementation let the error propagate; now `search_policy` catches it and answers extractively | `mode="extractive_fallback"` in response and trace, covered by a test | — |
