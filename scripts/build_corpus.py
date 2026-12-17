@@ -40,7 +40,21 @@ def find_font() -> str:
     )
 
 
-PRODUCTS = ["Thẻ tín dụng", "Thẻ ghi nợ", "Vay tiêu dùng", "Tiết kiệm", "Tài khoản thanh toán"]
+PRODUCT_BASES = ["Thẻ tín dụng", "Thẻ ghi nợ", "Vay tiêu dùng", "Tiết kiệm", "Tài khoản thanh toán"]
+TIERS = [
+    "Cơ bản",
+    "Bạc",
+    "Vàng",
+    "Bạch kim",
+    "Kim cương",
+    "Ưu việt",
+    "Cao cấp",
+    "Số hoá",
+    "Doanh nghiệp",
+    "Sinh viên",
+    "Gia đình",
+    "Trẻ",
+]
 SECTIONS = [
     "Điều kiện mở",
     "Phí và biểu phí",
@@ -57,10 +71,25 @@ LIMITS = [10_000_000, 20_000_000, 50_000_000, 100_000_000, 200_000_000]
 DAYS = [1, 2, 3, 5, 7, 15, 30, 45]
 
 
-def paragraph(rng: random.Random, product: str, section: str, version: int) -> str:
-    fee = rng.choice(FEES)
-    limit = rng.choice(LIMITS)
-    days = rng.choice(DAYS)
+def document_params(rng: random.Random) -> dict[str, int]:
+    """One fee, limit and duration per document, so a question about that product has one answer."""
+    return {
+        "fee": rng.choice(FEES),
+        "limit": rng.choice(LIMITS),
+        "days": rng.choice(DAYS),
+    }
+
+
+def paragraph(
+    rng: random.Random,
+    product: str,
+    section: str,
+    version: int,
+    params: dict[str, int],
+) -> str:
+    fee = params["fee"]
+    limit = params["limit"]
+    days = params["days"]
     templates = [
         f"Đối với {product.lower()}, khách hàng cần đáp ứng điều kiện về thu nhập tối thiểu "
         f"{limit // 10:,} đồng/tháng và không có nợ quá hạn tại thời điểm đề nghị.",
@@ -79,7 +108,13 @@ def paragraph(rng: random.Random, product: str, section: str, version: int) -> s
     return rng.choice(templates)
 
 
-def build_document(rng: random.Random, doc_id: str, product: str, version: int) -> dict:
+def build_document(
+    rng: random.Random,
+    doc_id: str,
+    product: str,
+    version: int,
+    params: dict[str, int],
+) -> dict:
     pages: list[str] = []
     sections_used = rng.sample(SECTIONS, k=4)
 
@@ -92,7 +127,7 @@ def build_document(rng: random.Random, doc_id: str, product: str, version: int) 
             "",
         ]
         for _ in range(rng.randint(4, 6)):
-            lines.append(paragraph(rng, product, sections_used[0], version))
+            lines.append(paragraph(rng, product, sections_used[0], version, params))
             lines.append("")
 
         if page_index == 1:
@@ -140,10 +175,13 @@ def main() -> None:
 
     manifest = []
     for index in range(60):
-        product = PRODUCTS[index % len(PRODUCTS)]
+        base = PRODUCT_BASES[index % len(PRODUCT_BASES)]
+        tier = TIERS[index // len(PRODUCT_BASES)]
+        product = f"{base} {tier}"
         version = 2 if index % 10 == 0 else 1
         doc_id = f"POL-{index:03d}"
-        document = build_document(rng, doc_id, product, version)
+        params = document_params(rng)
+        document = build_document(rng, doc_id, product, version, params)
         path = CORPUS / f"{doc_id}.pdf"
         write_pdf(document, path, font)
         manifest.append(

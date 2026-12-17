@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.7.0] - 2026-12-17
+
+### Added
+
+- Corpus v2: 60 unique products (5 bases x 12 tiers), one fee/limit/income/duration value per
+  document, product metadata attached to pages/chunks from the manifest (ADR 007).
+- Golden set v2: 150 questions = 120 answerable across six fact families (fee, limit, income,
+  process, return, dispute; 10 named + 10 unnamed each) + 30 unanswerable; data tests lock the
+  stratification (ADR 007).
+- Product-name metadata filter: exact product names resolve to one document, same as `POL-xxx`
+  ids (`router.product_doc_id`; ADR 008).
+- 30-item human-eval sample `docs/human_eval.csv` and `scripts/make_human_eval.py` with a
+  deterministic `rule_faithfulness` stand-in judge for kappa calibration (ADR 004/rubric).
+
+### Changed
+
+- Hybrid fusion uses per-query min-max normalisation with BM25 weight 0.6 / dense 0.4; unnamed
+  MRR 0.755 (RRF60) -> 0.823 (ADR 008).
+- Extractive answers quote the best-matching sentence with the requested unit; refusal adds
+  an entity gate (known doc id or exact product) on top of overlap 0.3; header/footer cleaning
+  now inspects only the first 2 and last 1 non-empty lines so repeated body paragraphs survive.
+- Re-measured on golden v2: retrieval 1.000 named / 1.000 unnamed, MRR 0.8196
+  (`routed-no-filter` 0.600 / 0.900, MRR 0.685); citation precision 0.975; refusal 1.000
+  (n=30) with share answered 1.000; held-out recall 1.000 (MRR 0.811 dev / 0.850 held-out);
+  load p95 586.2 ms (20 concurrent) / 411.4 ms (50); CI gate 1.0000 with floor 0.95.
+- `reports/m3-grounded.md` and `reports/rewrite.md` are marked legacy corpus v1 until an LLM
+  re-runs them on v2. 119 tests.
+
 ## [0.6.1] - 2026-12-17
 
 ### Added

@@ -1,6 +1,6 @@
 # P2 — Production RAG + Agent (Banking Policy Assistant)
 
-> **Status (2026-12-17):** executed through milestone m21 (v0.6.1). Measured results, decisions, and
+> **Status (2026-12-17):** executed through milestone m22 (v0.7.0). Measured results, decisions, and
 > where the plan diverged from reality are in [README.md](README.md),
 > [docs/case_study.md](docs/case_study.md), and
 > [docs/design/001-ingestion-retrieval.md](docs/design/001-ingestion-retrieval.md#10-spec-vs-reality).

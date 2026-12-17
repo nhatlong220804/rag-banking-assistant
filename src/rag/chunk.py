@@ -14,6 +14,7 @@ class Chunk:
     page: int
     section: str
     text: str
+    product: str = ""
 
 
 def _fixed(text: str, size: int, overlap: int) -> list[str]:
@@ -75,6 +76,7 @@ def chunk_pages(
                     page=page.number,
                     section=heading,
                     text=piece,
+                    product=page.product,
                 )
             )
     return chunks
