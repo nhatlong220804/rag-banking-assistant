@@ -9,8 +9,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from src.api.stream import sse_events
 from src.guardrails.injection import detect_injection
 from src.guardrails.limits import MAX_QUESTION_CHARS, RateLimiter
 from src.guardrails.pii import redact
@@ -96,8 +98,7 @@ def health() -> dict:
     }
 
 
-@app.post("/chat", response_model=ChatResponse)
-def chat(payload: ChatRequest, request: Request) -> ChatResponse:
+def _answer(payload: ChatRequest, request: Request) -> ChatResponse:
     tools = state.get("tools")
     if tools is None:
         raise HTTPException(status_code=503, detail="corpus_not_loaded")
@@ -181,3 +182,14 @@ def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         scores=result.get("scores"),
         usage=usage,
     )
+
+
+@app.post("/chat", response_model=ChatResponse)
+def chat(payload: ChatRequest, request: Request) -> ChatResponse:
+    return _answer(payload, request)
+
+
+@app.post("/chat/stream")
+def chat_stream(payload: ChatRequest, request: Request) -> StreamingResponse:
+    response = _answer(payload, request)
+    return StreamingResponse(sse_events(response), media_type="text/event-stream")

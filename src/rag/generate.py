@@ -37,10 +37,35 @@ class Generated:
 
 
 class GroundedAnswerer:
-    def __init__(self, index: HybridIndex, llm: LLM, k: int = 5) -> None:
+    def __init__(
+        self,
+        index: HybridIndex,
+        llm: LLM,
+        k: int = 5,
+        max_context_chars: int = 4000,
+    ) -> None:
         self.index = index
         self.llm = llm
         self.k = k
+        self.max_context_chars = max_context_chars
+
+    def _context(self, hits) -> tuple[str, set[str]]:
+        blocks: list[str] = []
+        included: set[str] = set()
+        used = 0
+        for hit in hits:
+            block = (
+                f"[{hit.chunk.chunk_id}] (doc {hit.chunk.doc_id}, trang {hit.chunk.page})\n"
+                f"{hit.chunk.text}"
+            )
+            if blocks and used + len(block) > self.max_context_chars:
+                break
+            if not blocks and len(block) > self.max_context_chars:
+                block = block[: self.max_context_chars]
+            blocks.append(block)
+            included.add(hit.chunk.chunk_id)
+            used += len(block) + 2
+        return "\n\n".join(blocks), included
 
     def answer(self, question: str) -> Generated:
         hits = self.index.search(question, k=self.k, mode=route(question))
@@ -48,19 +73,13 @@ class GroundedAnswerer:
             return Generated(REFUSAL, refused=True, reason="no retrieval hits")
 
         scores = [(hit.chunk.chunk_id, float(hit.score)) for hit in hits]
-        context = "\n\n".join(
-            f"[{hit.chunk.chunk_id}] (doc {hit.chunk.doc_id}, trang {hit.chunk.page})\n"
-            f"{hit.chunk.text}"
-            for hit in hits
-        )
+        context, included = self._context(hits)
         reply = self.llm.complete(SYSTEM, f"TÀI LIỆU:\n{context}\n\nCÂU HỎI: {question}")
 
         if reply.strip().startswith(REFUSAL):
             return Generated(REFUSAL, refused=True, reason="model refused", scores=scores)
 
-        citations = [chunk_id for chunk_id in CITATION.findall(reply) if chunk_id in {
-            hit.chunk.chunk_id for hit in hits
-        }]
+        citations = [chunk_id for chunk_id in CITATION.findall(reply) if chunk_id in included]
         if not citations:
             # An uncited answer is unusable in a compliance workflow, whatever it says.
             return Generated(

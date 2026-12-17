@@ -36,6 +36,7 @@ class OpenAICompatible:
     api_key: str
     model: str
     timeout: float = 300.0
+    max_tokens: int = 512
     last_tokens_in: int | None = field(default=None, init=False)
     last_tokens_out: int | None = field(default=None, init=False)
 
@@ -48,6 +49,7 @@ class OpenAICompatible:
                     {"role": "user", "content": user},
                 ],
                 "temperature": 0,
+                "max_tokens": self.max_tokens,
             }
         ).encode("utf-8")
 
@@ -88,4 +90,6 @@ def from_env() -> LLM | None:
     model = os.environ.get("LLM_MODEL")
     if not (key and base and model):
         return None
-    return OpenAICompatible(base_url=base, api_key=key, model=model)
+    raw_max = os.environ.get("LLM_MAX_TOKENS", "").strip()
+    max_tokens = int(raw_max) if raw_max else 512
+    return OpenAICompatible(base_url=base, api_key=key, model=model, max_tokens=max_tokens)

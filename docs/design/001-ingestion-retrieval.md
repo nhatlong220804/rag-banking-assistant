@@ -88,7 +88,16 @@ Response: {
 Errors: 422 validation | 429 rate_limited | 503 corpus_not_loaded | 503 fact_database_missing
 
 GET /health
-Response: {status, chunks, documents, llm_configured, cache{hits,misses,size,hit_rate}, error}
+Response: {status, chunks, documents, llm_configured,
+           cache{hits,misses,size,hit_rate}, rate_limit{limit,window_seconds}, error}
+
+POST /chat/stream
+Request:  same as POST /chat
+Response: text/event-stream
+  event: meta  data: {trace_id, tool, refused, mode, citations}
+  event: token data: {text}            # repeated, answer is validated before the first token
+  event: done  data: {}
+Errors: same as POST /chat (422/429/503 are plain JSON errors, not events)
 
 Tools.search_policy(query: str, k: int = 5) -> {
   tool, answer, citations, scores: [[chunk_id, score]], refused, mode
@@ -115,6 +124,9 @@ and `ExtractiveAnswerer.answer(question) -> Answer(text, citations, refused, ove
   `tokens_in`, `tokens_out`, `cost_usd`.
 - Prompt version: `SYSTEM` in `src/rag/generate.py` is the single source; any prompt change
   must add a measured delta line to `reports/`.
+- Budgets: grounded context is capped by `GroundedAnswerer(max_context_chars=4000)` and the
+  model output by `LLM_MAX_TOKENS` (default 512). Only chunks actually included in the
+  context are valid citations.
 
 ### 5.4 Failure modes
 
@@ -151,10 +163,13 @@ and `ExtractiveAnswerer.answer(question) -> Answer(text, citations, refused, ove
 | Refusal accuracy | unanswerable questions refused | 10 unanswerable | >= 0.80 | reports/m2-answer.md |
 | Judge faithfulness | rubric 1–5, normalized | grounded answers | >= 0.85 | reports/m3-grounded.md |
 | Judge–human kappa | Cohen's kappa | 30 pairs | >= 0.60 | not measured |
+| p95 /chat latency | load test | 20 and 50 concurrent, 60 requests | <= 3000 ms | reports/load_test.md |
 
 Measured: named recall 0.566 (routed, heading-600/80), unnamed 0.910, citation precision 0.525
 extractive / 0.692 grounded, refusal 0.70 extractive / 1.00 grounded, self-graded
-faithfulness 2.93/5. The named-half and citation-precision targets are missed (§10).
+faithfulness 2.93/5, p95 465 ms at 20 concurrent / 712 ms at 50 concurrent (0 errors, with the
+rate limiter raised for the test; default guardrail is 30 req/60s). The named-half and
+citation-precision targets are missed (§10).
 
 ## 8. Risks
 
@@ -188,3 +203,4 @@ faithfulness 2.93/5. The named-half and citation-precision targets are missed (�
 | Citation per claim | Extractive cites the top chunk; grounded rejects answers with no in-context citation | citation precision reported for both modes | 004 |
 | Judge calibration with kappa >= 0.6 | No human calibration; judge was the same local 7B model (self-graded 2.93/5) | reported as a self-grade, not an independent measure | — |
 | LLM timeout falls back, no 500 | First implementation let the error propagate; now `search_policy` catches it and answers extractively | `mode="extractive_fallback"` in response and trace, covered by a test | — |
+| Stream model tokens, first token <= 1.5s | `/chat/stream` validates the answer first (citation guard needs the full reply), then streams it as SSE chunks; first-token time equals full-answer time | documented; true token streaming is blocked by the citation guard design | — |

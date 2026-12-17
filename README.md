@@ -59,6 +59,9 @@ scripts/         # corpus builder, eval runners, trace summary
   `LLM_PRICE_IN_PER_1M` / `LLM_PRICE_OUT_PER_1M` are set.
   Summarize with `python scripts/summarize_traces.py`.
 - Repeated normalized queries are served from an in-memory cache; `/health` reports hit rate.
+- `POST /chat/stream` returns the validated answer as server-sent events (`meta`, `token`,
+  `done`). Grounded context is capped at 4000 chars and output at `LLM_MAX_TOKENS` (512).
+  Load test: [reports/load_test.md](reports/load_test.md).
 
 ## Metrics
 

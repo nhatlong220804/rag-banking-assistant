@@ -82,7 +82,36 @@ def test_from_env_builds_a_client_when_configured(monkeypatch):
     monkeypatch.setenv("LLM_API_KEY", "k")
     monkeypatch.setenv("LLM_BASE_URL", "https://example.invalid/v1")
     monkeypatch.setenv("LLM_MODEL", "m")
+    monkeypatch.delenv("LLM_MAX_TOKENS", raising=False)
 
     client = from_env()
 
     assert client is not None and client.model == "m"
+    assert client.max_tokens == 512
+
+
+def test_from_env_reads_the_output_token_budget(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "k")
+    monkeypatch.setenv("LLM_BASE_URL", "https://example.invalid/v1")
+    monkeypatch.setenv("LLM_MODEL", "m")
+    monkeypatch.setenv("LLM_MAX_TOKENS", "256")
+
+    assert from_env().max_tokens == 256
+
+
+def test_context_budget_drops_lower_ranked_chunks_and_their_citations():
+    chunks = [
+        Chunk("DOC:p1:c0", "DOC", 1, "Phí", "Phí thường niên thẻ tín dụng là 200.000 đồng."),
+        Chunk("DOC:p1:c1", "DOC", 1, "Hạn mức", "Hạn mức tối đa là 50.000 đồng."),
+        Chunk("DOC:p1:c2", "DOC", 1, "Khác", "Nội dung khác không liên quan."),
+    ]
+    llm = StubLLM(reply="Phí là 50.000 đồng [DOC:p1:c1].")
+
+    result = GroundedAnswerer(
+        HybridIndex(chunks), llm, max_context_chars=60
+    ).answer("phí thường niên thẻ tín dụng")
+
+    _, user = llm.calls[0]
+    assert "DOC:p1:c0" in user
+    assert "DOC:p1:c1" not in user
+    assert result.refused is True

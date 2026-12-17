@@ -97,3 +97,23 @@ def test_chat_returns_a_trace_id_and_writes_a_trace(monkeypatch, tmp_path):
     assert row["trace_id"] == response.trace_id
     assert row["scores"] == [["DOC:p1:c0", 0.9]]
     assert row["latency_ms"] >= 0
+
+
+def test_stream_endpoint_emits_meta_tokens_and_done(monkeypatch):
+    import asyncio
+
+    async def drain(iterator):
+        return [item if isinstance(item, str) else item.decode() async for item in iterator]
+
+    monkeypatch.setattr(
+        main, "state", {"tools": StubTools(), "limiter": RateLimiter()}
+    )
+
+    response = main.chat_stream(
+        main.ChatRequest(question="phí thường niên là bao nhiêu"), request_from()
+    )
+    events = asyncio.run(drain(response.body_iterator))
+
+    assert events[0].startswith("event: meta")
+    assert any(event.startswith("event: token") for event in events)
+    assert events[-1].startswith("event: done")
