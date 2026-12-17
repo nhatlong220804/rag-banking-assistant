@@ -6,7 +6,7 @@
 | Date | 2026-12-17 |
 | Status | approved |
 | Project | P2 |
-| Related ADRs | docs/adr/001-chunking.md, 002-embedding-model.md, 003-hybrid-rerank.md, 004-refusal-policy.md |
+| Related ADRs | docs/adr/001-chunking.md, 002-embedding-model.md, 003-hybrid-rerank.md, 004-refusal-policy.md, 005-query-rewrite.md |
 | Measured results | reports/m1-retrieval.md, reports/m2-answer.md, reports/m3-grounded.md |
 
 ## 1. Problem and why now
@@ -50,6 +50,8 @@ so the first thing to fix is the path from PDF text to cited chunks.
 | Routed | Identifiers/quoted phrases to BM25, else hybrid | **Chosen default**: 0.566 named, 0.910 unnamed, MRR 0.426 | reports/m1-retrieval.md |
 | Hybrid + cross-encoder rerank | Rerank top 20 then keep 5 | Named half 0.604 but unnamed drops to 0.821; measured, not adopted | reports/m1-retrieval.md, ADR 003 |
 | Qdrant dense index | External vector DB | Not needed for 330 chunks; replaced by in-memory index | see §10 |
+| Multi-query rewrite | 3 LLM variants + RRF | +0.10 recall, +0.17 MRR on 20 questions, ~3.1 s/query | measured, not default | reports/rewrite.md, ADR 005 |
+| HyDE | LLM hypothetical answer + RRF | recall -0.05, MRR +0.16, ~3.0 s/query | measured, not adopted | reports/rewrite.md, ADR 005 |
 
 ## 5. Design
 
@@ -188,6 +190,8 @@ citation-precision targets are missed (§10).
   ADR 002 has a 3-model comparison.
 - [ ] Create a held-out slice and a real (non-templated) question set.
 - [ ] Calibrate judge against human labels (30 pairs) and compute Cohen's kappa.
+- [ ] Decide whether multi-query is worth a slow path (or async offline pass); it lifts
+  recall 0.65 -> 0.75 on the 20-question subset but costs ~3.1 s and one LLM call per query.
 
 ## 10. Spec vs reality
 
