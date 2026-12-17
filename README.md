@@ -4,20 +4,20 @@
 
 Hybrid retrieval with page-level citations, calibrated refusal, and an agent that can query read-only SQL.
 
-> Status: **skeleton** - implementation follows [`PLAN.md`](./PLAN.md).
-> Metrics are filled only when measured; no invented numbers.
+> Status: **working prototype** on a synthetic corpus; default path is extractive and needs
+> no API key. Metrics are filled only when measured; no invented numbers.
 
 ## Problem
 
 Staff need fast, verifiable answers about banking policies: every answer must cite the source page, and the system must refuse when evidence is insufficient.
 
-## Design docs
+**Design:** [docs/design/001-ingestion-retrieval.md](docs/design/001-ingestion-retrieval.md) ·
+**ADRs:** [docs/adr](docs/adr) ·
+**Measured results:** [reports/](reports/)
 
-This project is written **spec-first**. Start from
-[`docs/design/000-template.md`](docs/design/000-template.md) and
-[`docs/adr/000-template.md`](docs/adr/000-template.md); the first real design doc is due in
-M1, and it gets a "Spec vs reality" section after measurement. Quality bar:
-`projects/SPEC_TRACK.md`.
+The design doc has a **Spec vs reality** section listing where the plan diverged from what
+was built (no Qdrant, one embedding model, no held-out split, self-graded judge).
+Also: [eval rubric](docs/eval_rubric.md) · [runbook](docs/runbook.md)
 
 ## Quickstart
 
@@ -38,15 +38,27 @@ On Windows without `make`:
 ## Layout
 
 ```
-src/ingest/      # parse, clean, chunk, index
-src/retrieve/    # hybrid retrieval, rerank, query rewrite
-src/generate/    # prompt, citation, refusal, verifier
-src/agent/       # tools and router
+src/rag/         # ingest, chunk, retrieve, route, answer, generate, cache, trace, metrics
+src/agent/       # tools (search_policy, count_facts) and router
+src/guardrails/  # injection filter, PII redaction, input length, rate limiter
+src/api/         # FastAPI /chat and /health
 eval/            # golden set and eval runner
 tests/           # unit / integration / regression tests
-docs/            # architecture, ADR, runbook
+docs/            # design doc, ADRs, eval rubric, runbook
 reports/         # measured ablations and eval results
+scripts/         # corpus builder, eval runners, trace summary
 ```
+
+## Guardrails and tracing
+
+- `/chat` blocks prompt-injection phrasing (`tool: guardrail`), redacts email/phone/card/ID
+  from the question, caps input at 500 chars, and rate-limits to 30 requests / 60s per client
+  (in-memory, single process).
+- Each response carries a `trace_id`; one JSON line per request is appended to
+  `logs/traces.jsonl` with retrieval scores, tool, refusal, latency, tokens, and cost when
+  `LLM_PRICE_IN_PER_1M` / `LLM_PRICE_OUT_PER_1M` are set.
+  Summarize with `python scripts/summarize_traces.py`.
+- Repeated normalized queries are served from an in-memory cache; `/health` reports hit rate.
 
 ## Metrics
 
