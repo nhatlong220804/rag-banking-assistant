@@ -1,7 +1,15 @@
 
 """Routing: identifiers to BM25, paraphrase to hybrid."""
 
-from src.rag.router import route
+from src.rag.router import doc_id, route
+
+
+def test_doc_id_extracts_the_named_document():
+    assert doc_id("Theo POL-012, phí thường niên là bao nhiêu?") == "POL-012"
+
+
+def test_doc_id_is_none_without_an_identifier():
+    assert doc_id("mức phí thường niên của thẻ tín dụng là bao nhiêu?") is None
 
 
 def test_a_document_identifier_routes_to_bm25():

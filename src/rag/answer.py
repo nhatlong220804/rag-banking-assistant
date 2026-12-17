@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 
 from src.rag.retrieve import HybridIndex, tokenize
-from src.rag.router import route
+from src.rag.router import doc_id, route
 
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|\n+")
 
@@ -45,7 +45,9 @@ class ExtractiveAnswerer:
         self.k = k
 
     def answer(self, question: str) -> Answer:
-        hits = self.index.search(question, k=self.k, mode=route(question))
+        hits = self.index.search(
+            question, k=self.k, mode=route(question), doc_id=doc_id(question)
+        )
         if not hits:
             return Answer(text="Không đủ thông tin trong tài liệu.", refused=True)
 

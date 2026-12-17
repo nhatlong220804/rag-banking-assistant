@@ -54,7 +54,9 @@ class HybridIndex:
         vector = vector / max(float(np.linalg.norm(vector)), 1e-9)
         return self.matrix @ vector
 
-    def search(self, query: str, k: int = 5, mode: str = "hybrid") -> list[Hit]:
+    def search(
+        self, query: str, k: int = 5, mode: str = "hybrid", doc_id: str | None = None
+    ) -> list[Hit]:
         if not self.chunks:
             return []
         if mode not in {"bm25", "dense", "hybrid"}:
@@ -69,8 +71,18 @@ class HybridIndex:
             if dense.size:
                 scores += _rrf(self._ranks(dense)) if mode == "hybrid" else dense
 
+        if doc_id is not None:
+            allowed = np.array([chunk.doc_id == doc_id for chunk in self.chunks], dtype=bool)
+            if not allowed.any():
+                return []
+            scores = np.where(allowed, scores, -np.inf)
+
         order = np.argsort(scores)[::-1][:k]
-        return [Hit(self.chunks[index], float(scores[index])) for index in order]
+        return [
+            Hit(self.chunks[index], float(scores[index]))
+            for index in order
+            if np.isfinite(scores[index])
+        ]
 
     @staticmethod
     def _ranks(scores: np.ndarray, rrf_k: int = 60) -> np.ndarray:

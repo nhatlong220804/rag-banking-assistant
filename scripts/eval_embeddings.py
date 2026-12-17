@@ -23,7 +23,7 @@ from src.rag.golden import support_ids  # noqa: E402
 from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
-from src.rag.router import route  # noqa: E402
+from src.rag.router import doc_id, route  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
@@ -59,7 +59,9 @@ def evaluate(index: HybridIndex, rows: list[dict], chunks: list) -> dict:
     for row in rows:
         gold = support_ids(row, chunks)
         begin = time.perf_counter()
-        hits = index.search(row["question"], k=5, mode=route(row["question"]))
+        hits = index.search(
+            row["question"], k=5, mode=route(row["question"]), doc_id=doc_id(row["question"])
+        )
         latencies.append(time.perf_counter() - begin)
         ids = [hit.chunk.chunk_id for hit in hits]
         recall = recall_at_k(ids, gold, k=5)

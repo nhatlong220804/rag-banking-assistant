@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from src.rag.llm import LLM
 from src.rag.retrieve import Hit, HybridIndex
-from src.rag.router import route
+from src.rag.router import doc_id, route
 
 MULTI_QUERY_SYSTEM = """Viết lại câu hỏi của nhân viên ngân hàng thành 3 biến thể tìm kiếm
 ngắn gọn bằng tiếng Việt, giữ nguyên số hiệu tài liệu và con số nếu có.
@@ -61,5 +61,7 @@ def rewrite_and_search(
     else:
         raise ValueError("mode must be multi-query or hyde")
 
-    hit_lists = [index.search(item, k=k, mode=route(item)) for item in queries]
+    hit_lists = [
+        index.search(item, k=k, mode=route(item), doc_id=doc_id(query)) for item in queries
+    ]
     return fuse(hit_lists, top_k=top_k)

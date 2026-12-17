@@ -19,7 +19,7 @@ from src.rag.ingest import read_corpus  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.rerank import FastEmbedReranker, rerank  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
-from src.rag.router import route  # noqa: E402
+from src.rag.router import doc_id, route  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
@@ -57,7 +57,8 @@ def evaluate(
         gold = support_ids(row, chunks)
         chosen = route(row["question"]) if mode in {"routed", "reranked"} else mode
         size = pool if pool is not None else (k * 4 if mode == "reranked" else k)
-        hits = index.search(row["question"], k=size, mode=chosen)
+        doc_filter = doc_id(row["question"]) if mode in {"routed", "reranked"} else None
+        hits = index.search(row["question"], k=size, mode=chosen, doc_id=doc_filter)
         if mode == "reranked":
             hits = rerank(row["question"], hits, reranker, top_k=k)
         ids = [hit.chunk.chunk_id for hit in hits]
@@ -135,7 +136,8 @@ def main() -> None:
         "  production accuracy claim.",
         "- Half the questions name the document id, which only a lexical index can exploit; the",
         "  split shows that effect rather than hiding it in one average.",
-        "- `routed` sends identifiers to BM25 and everything else to hybrid.",
+        "- `routed` sends identifiers to BM25 and everything else to hybrid. When the question",
+        "  names a document id, retrieval is filtered to that document (ADR 006).",
         "- `reranked` is measured on the first 30 answerable questions with a pool of 10",
         "  because the cross-encoder costs ~0.4 s per pair on CPU; treat its row as directional.",
         f"- `reranked` named={reranked['named']:.3f}, unnamed={reranked['unnamed']:.3f} vs",

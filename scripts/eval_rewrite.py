@@ -27,7 +27,7 @@ from src.rag.llm import estimate_cost, from_env  # noqa: E402
 from src.rag.metrics import mrr, recall_at_k  # noqa: E402
 from src.rag.retrieve import HybridIndex  # noqa: E402
 from src.rag.rewrite import rewrite_and_search  # noqa: E402
-from src.rag.router import route  # noqa: E402
+from src.rag.router import doc_id, route  # noqa: E402
 
 CORPUS = ROOT / "data" / "corpus"
 GOLDEN = ROOT / "eval" / "golden.jsonl"
@@ -73,7 +73,12 @@ def score_run(index, rows, chunks, llm=None, mode=None) -> dict:
         gold = support_ids(row, chunks)
         begin = time.perf_counter()
         if mode is None:
-            hits = index.search(row["question"], k=5, mode=route(row["question"]))
+            hits = index.search(
+                row["question"],
+                k=5,
+                mode=route(row["question"]),
+                doc_id=doc_id(row["question"]),
+            )
         else:
             before_in = getattr(llm, "tokens_in", 0)
             before_out = getattr(llm, "tokens_out", 0)

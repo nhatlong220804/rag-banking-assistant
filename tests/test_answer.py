@@ -38,6 +38,31 @@ def test_the_answer_prefers_a_sentence_with_a_number():
     assert "200.000" in result.text
 
 
+def test_answer_restricts_retrieval_to_a_named_document():
+    chunks = [
+        Chunk(
+            "POL-001:p1:c0",
+            "POL-001",
+            1,
+            "Phí",
+            "Phí thường niên là bao nhiêu tiền của thẻ tín dụng: 200.000 đồng.",
+        ),
+        Chunk(
+            "POL-002:p1:c0",
+            "POL-002",
+            1,
+            "Phí",
+            "Thẻ ghi nợ: phí 100.000 đồng.",
+        ),
+    ]
+
+    result = ExtractiveAnswerer(HybridIndex(chunks), min_overlap=0.1).answer(
+        "Theo POL-002, phí thường niên là bao nhiêu?"
+    )
+
+    assert result.citations == ["POL-002:p1:c0"]
+
+
 def test_empty_index_refuses_instead_of_crashing():
     result = ExtractiveAnswerer(HybridIndex([])).answer("bất kỳ")
 

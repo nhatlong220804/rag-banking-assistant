@@ -63,6 +63,18 @@ def test_dense_mode_uses_the_embedder():
     assert {hit.chunk.chunk_id for hit in hits}
 
 
+def test_search_filters_to_the_named_document():
+    index = HybridIndex(make_chunks(), embedder=StubEmbedder())
+
+    hits = index.search("hạn mức tối đa", k=5, mode="hybrid", doc_id="d2")
+
+    assert [hit.chunk.chunk_id for hit in hits] == ["d2:c0"]
+
+
+def test_unknown_document_filter_returns_no_hits():
+    assert HybridIndex(make_chunks()).search("hạn mức", mode="bm25", doc_id="nope") == []
+
+
 def test_empty_index_returns_no_hits():
     assert HybridIndex([]).search("anything") == []
 

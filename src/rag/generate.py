@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 
 from src.rag.llm import LLM
 from src.rag.retrieve import HybridIndex
-from src.rag.router import route
+from src.rag.router import doc_id, route
 
 REFUSAL = "Không đủ thông tin trong tài liệu."
 CITATION = re.compile(r"\[(?:chunk_id:\s*)?([A-Za-z0-9\-]+:p\d+:c\d+)\]")
@@ -68,7 +68,9 @@ class GroundedAnswerer:
         return "\n\n".join(blocks), included
 
     def answer(self, question: str) -> Generated:
-        hits = self.index.search(question, k=self.k, mode=route(question))
+        hits = self.index.search(
+            question, k=self.k, mode=route(question), doc_id=doc_id(question)
+        )
         if not hits:
             return Generated(REFUSAL, refused=True, reason="no retrieval hits")
 
