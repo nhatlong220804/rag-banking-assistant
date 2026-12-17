@@ -37,3 +37,7 @@ Thumbs.db
 reports/local/
 logs/
 *.log
+
+# Local coding-assistant state
+.commandcode/
+reports/.commandcode/
