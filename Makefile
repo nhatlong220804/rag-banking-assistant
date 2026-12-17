@@ -1,4 +1,4 @@
-.PHONY: setup lint test train serve docker-build clean
+.PHONY: setup lint test train serve docker-build eval-ci clean
 
 setup:
 	python -m venv .venv
@@ -19,6 +19,9 @@ serve:
 
 docker-build:
 	docker build -t rag-banking-assistant .
+
+eval-ci:
+	.venv/Scripts/python scripts/eval_ci.py --limit 30 --min-recall 0.70
 
 clean:
 	rm -rf .pytest_cache .ruff_cache htmlcov .coverage
