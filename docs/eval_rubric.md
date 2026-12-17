@@ -11,8 +11,11 @@
 | Faithfulness | judge rubric 1–5, normalized 0–1 | `scripts/eval_grounded.py --judge` | >= 0.85 | 2.93/5 self-graded |
 | Judge–human kappa | Cohen's kappa on 30 judge/human pairs | not run (no independent judge labels) | >= 0.60 | not measured |
 
-Read every number as conditional on the corpus: the golden set is templated from corpus facts
-and has no held-out slice.
+Read every number as conditional on the corpus: the golden set is templated from corpus facts.
+A deterministic 80/20 `split` field was added after the first measurements, so held-out is a
+post-hoc sanity check, not an untouched holdout: retrieval recall@5 is 0.740 dev (n=96) vs
+0.833 held-out (n=24); extractive citation precision 0.510 vs 0.583, refusal 0.625 (n=8) vs
+1.000 (n=2). See `reports/heldout_split.md` and `reports/m2-answer.md`.
 
 ## Faithfulness judge rubric (1–5)
 

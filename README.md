@@ -77,6 +77,9 @@ scripts/         # corpus builder, eval runners, trace summary
 
 The citation target is missed. The answerer cites the top-ranked chunk, and the gold
 evidence often sits at rank 2-5 even when recall@5 is high, which caps top-1 precision.
+A post-hoc 80/20 split reports retrieval recall@5 0.740 dev vs 0.833 held-out
+([reports/heldout_split.md](reports/heldout_split.md)); tuning used the full set, so the
+held-out side is a sanity check, not an untouched holdout.
 
 ## Answer modes
 

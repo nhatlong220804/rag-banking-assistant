@@ -98,6 +98,12 @@ def main() -> None:
             }
         )
 
+    # 20% held-out slice, deterministic by position. A post-hoc split cannot undo the
+    # tuning already done on the full set, so held-out numbers are a sanity check rather
+    # than a clean before-tuning measurement.
+    for index, row in enumerate(rows):
+        row["split"] = "held-out" if index % 5 == 0 else "dev"
+
     GOLDEN.parent.mkdir(parents=True, exist_ok=True)
     with GOLDEN.open("w", encoding="utf-8") as handle:
         for row in rows:

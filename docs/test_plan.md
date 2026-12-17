@@ -31,7 +31,10 @@ builds the synthetic corpus and runs the retrieval regression gate.
 
 - `scripts/build_corpus.py` writes 61 PDFs (60 templated + POL-999 injection) and a manifest.
 - `scripts/eval_retrieval.py`, `eval_answer.py`, `eval_grounded.py` write measured reports.
-- `scripts/eval_ci.py --limit 30 --min-recall 0.70` is the CI gate; baseline 0.7333.
+- `scripts/eval_heldout.py` writes `reports/heldout_split.md`: post-hoc 80/20 split, 96 dev /
+  24 held-out answerable.
+- `scripts/eval_ci.py --limit 30 --min-recall 0.70` is the CI gate on dev-split questions;
+  baseline 0.7333.
 - Golden set checks are in the scripts (answerable vs unanswerable split, support chunks).
 
 ## Load and chaos
@@ -43,7 +46,8 @@ builds the synthetic corpus and runs the retrieval regression gate.
 
 ## Known gaps
 
-- No held-out slice in the golden set; numbers are not split into dev/held-out.
+- The dev/held-out split is post-hoc; tuning already used the full set, so held-out is only
+  a sanity check. Grounded evaluation (reports/m3-grounded.md) is still overall only.
 - Judge–human kappa needs 30 human labels; tooling exists (`scripts/kappa.py`,
   `docs/human_eval_template.csv`), labels are not collected.
 - No UI or browser tests; the API is exercised by direct function calls with stubbed state so

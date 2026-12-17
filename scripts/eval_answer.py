@@ -76,6 +76,32 @@ def main() -> None:
 
     chosen = next(item for item in sweep if item["threshold"] == 0.2)
 
+    chosen_answerer = ExtractiveAnswerer(index, min_overlap=0.2)
+    split_rows = []
+    for split in ("dev", "held-out"):
+        split_answerable = [row for row in answerable if row.get("split", "dev") == split]
+        split_unanswerable = [row for row in unanswerable if row.get("split", "dev") == split]
+        answered, cited = 0, []
+        for row in split_answerable:
+            result = chosen_answerer.answer(row["question"])
+            if result.refused:
+                continue
+            answered += 1
+            cited.append(citation_precision(result.citations, support(row)))
+        refused = sum(
+            1 for row in split_unanswerable if chosen_answerer.answer(row["question"]).refused
+        )
+        split_rows.append(
+            {
+                "split": split,
+                "answerable": len(split_answerable),
+                "coverage": answered / max(len(split_answerable), 1),
+                "citation": sum(cited) / max(len(cited), 1),
+                "unanswerable": len(split_unanswerable),
+                "refusal": refused / max(len(split_unanswerable), 1),
+            }
+        )
+
     lines = [
         "# M2 — answers, citations, refusal (measured)",
         "",
@@ -94,6 +120,23 @@ def main() -> None:
         lines.append(
             f"| {item['threshold']} | {item['coverage']:.3f} | {item['citation']:.3f} | "
             f"{item['refusal']:.3f} |"
+        )
+
+    lines += [
+        "",
+        "## Held-out split (overlap 0.2)",
+        "",
+        "Post-hoc 80/20 split of the same questions; tuning already used the full set, so this",
+        "is a sanity check rather than an untouched holdout.",
+        "",
+        "| Split | Answerable n | Share answered | Citation precision | Unanswerable n | "
+        "Refusal accuracy |",
+        "|---|---|---|---|---|---|",
+    ]
+    for item in split_rows:
+        lines.append(
+            f"| {item['split']} | {item['answerable']} | {item['coverage']:.3f} | "
+            f"{item['citation']:.3f} | {item['unanswerable']} | {item['refusal']:.3f} |"
         )
 
     lines += [

@@ -14,6 +14,16 @@ quotes the sentence containing the number the question asks for.
 | 0.2 | 1.000 | 0.525 | 0.700 |
 | 0.3 | 1.000 | 0.525 | 0.700 |
 
+## Held-out split (overlap 0.2)
+
+Post-hoc 80/20 split of the same questions; tuning already used the full set, so this
+is a sanity check rather than an untouched holdout.
+
+| Split | Answerable n | Share answered | Citation precision | Unanswerable n | Refusal accuracy |
+|---|---|---|---|---|---|
+| dev | 96 | 1.000 | 0.510 | 8 | 0.625 |
+| held-out | 24 | 1.000 | 0.583 | 2 | 1.000 |
+
 ## Chosen setting
 
 Overlap 0.2: answers 100.0% of answerable questions with citation

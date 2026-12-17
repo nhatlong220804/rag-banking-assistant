@@ -7,7 +7,7 @@
 | Status | approved |
 | Project | P2 |
 | Related ADRs | docs/adr/001-chunking.md, 002-embedding-model.md, 003-hybrid-rerank.md, 004-refusal-policy.md, 005-query-rewrite.md |
-| Measured results | reports/m1-retrieval.md, reports/m2-answer.md, reports/m3-grounded.md, reports/embedding_benchmark.md, reports/rewrite.md, reports/load_test.md |
+| Measured results | reports/m1-retrieval.md, reports/m2-answer.md, reports/m3-grounded.md, reports/embedding_benchmark.md, reports/rewrite.md, reports/load_test.md, reports/heldout_split.md |
 
 ## 1. Problem and why now
 
@@ -166,6 +166,7 @@ and `ExtractiveAnswerer.answer(question) -> Answer(text, citations, refused, ove
 | Judge faithfulness | rubric 1–5, normalized | grounded answers | >= 0.85 | reports/m3-grounded.md |
 | Judge–human kappa | Cohen's kappa | 30 pairs | >= 0.60 | not measured |
 | p95 /chat latency | load test | 20 and 50 concurrent, 60 requests | <= 3000 ms | reports/load_test.md |
+| Recall@5 held-out | routed, top 5 | 24 held-out answerable questions | >= 0.85 | reports/heldout_split.md |
 
 Measured: named recall 0.566 (routed, heading-600/80), unnamed 0.910, citation precision 0.525
 extractive / 0.692 grounded, refusal 0.70 extractive / 1.00 grounded, self-graded
@@ -186,7 +187,8 @@ citation-precision targets are missed (§10).
 
 ## 9. Open questions
 
-- [ ] Create a held-out slice and a real (non-templated) question set.
+- [ ] Create a real (non-templated) question set; the current dev/held-out split is post-hoc
+  (tuning already used the full set), so held-out numbers are a sanity check only.
 - [ ] Calibrate judge against human labels (30 pairs) and compute Cohen's kappa.
 - [ ] Decide whether multi-query is worth a slow path (or async offline pass); it lifts
   recall 0.65 -> 0.75 on the 20-question subset but costs ~3.1 s and one LLM call per query.
@@ -200,7 +202,7 @@ citation-precision targets are missed (§10).
 | Grid size {256,512,1024} x overlap {0,64,128} | Ran fixed-600/80, heading-600/80, heading-300/40 | chose heading-600/80 with evidence | 001 |
 | Embedding benchmark of 3 models | Ran MiniLM-L12-v2 (unnamed 0.910, MRR 0.426, 40 ms/q), potion-multilingual-128M (0.746, 1.4 ms/q) and mpnet-base-v2 (0.881, 100 ms/q, 230 s build) | kept MiniLM; ADR 002 updated with the 3-model table | 002 |
 | Reranker adopted if it improves metrics | Rerank lifts named recall to 0.604 but drops unnamed to 0.821 | implemented, measured, kept off by default | 003 |
-| Golden set 150 questions, 5 types, 20% held-out | 130 questions (120 answerable: 53 named / 67 unnamed; 10 unanswerable); types recorded as `days` and `unanswerable` because the amount regex expects dots while PDFs use commas; no held-out split | numbers reported as measured; gaps listed in §9 | — |
+| Golden set 150 questions, 5 types, 20% held-out | 130 questions (120 answerable: 53 named / 67 unnamed; 10 unanswerable); types recorded as `days` and `unanswerable` because the amount regex expects dots while PDFs use commas; a deterministic 80/20 split was added later (96 dev / 24 held-out answerable): retrieval recall@5 0.740 dev vs 0.833 held-out, extractive citation precision 0.510 vs 0.583, refusal 0.625 (n=8) vs 1.000 (n=2) | split is post-hoc and reported as a sanity check; grounded eval remains overall only | — |
 | Refusal from retrieval score threshold | Lexical overlap threshold 0.2; RRF scores are not comparable across modes | refusal policy written around overlap + citation guard | 004 |
 | Citation per claim | Extractive cites the top chunk; grounded rejects answers with no in-context citation | citation precision reported for both modes | 004 |
 | Judge calibration with kappa >= 0.6 | No human calibration; judge was the same local 7B model (self-graded 2.93/5) | reported as a self-grade, not an independent measure | — |
