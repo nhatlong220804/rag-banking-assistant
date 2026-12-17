@@ -1,27 +1,33 @@
-.PHONY: setup lint test train serve docker-build eval-ci clean
+VENV ?= .venv
+PY = $(VENV)/bin/python
+
+.PHONY: setup corpus ingest lint test serve docker-build eval-ci clean
 
 setup:
-	python -m venv .venv
-	.venv/Scripts/python -m pip install -U pip
-	.venv/Scripts/python -m pip install -e ".[dev]"
+	python -m venv $(VENV)
+	$(PY) -m pip install -U pip
+	$(PY) -m pip install -e ".[dev]"
+
+corpus:
+	$(PY) scripts/build_corpus.py
+	$(PY) scripts/build_sqlite.py
+
+ingest: corpus
 
 lint:
-	.venv/Scripts/python -m ruff check src tests
+	$(PY) -m ruff check src tests scripts
 
 test:
-	.venv/Scripts/python -m pytest
-
-train:
-	.venv/Scripts/python -m src.train
+	$(PY) -m pytest
 
 serve:
-	.venv/Scripts/python -m uvicorn src.api.main:app --reload --port 8000
+	$(PY) -m uvicorn src.api.main:app --reload --port 8000
 
 docker-build:
 	docker build -t rag-banking-assistant .
 
 eval-ci:
-	.venv/Scripts/python scripts/eval_ci.py --limit 30 --min-recall 0.73
+	$(PY) scripts/eval_ci.py --limit 30 --min-recall 0.73
 
 clean:
 	rm -rf .pytest_cache .ruff_cache htmlcov .coverage
